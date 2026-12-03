@@ -11,7 +11,7 @@
     "article": "node scripts/new-article.mjs",
     "backfill-sparkjoy": "node scripts/backfill-sparkjoy-counts.mjs",
     "test:sparkjoy": "node --experimental-strip-types --test tests/sparkjoy-rate-limit.test.mjs",
-    "test:markdown": "node --test tests/newsletter-cleanup.test.mjs"
+    "test:markdown": "node --experimental-strip-types --test tests/newsletter-cleanup.test.mjs tests/markdown-tables.test.mjs"
   },
   "dependencies": {
     "@astryxdesign/core": "^0.6.3",
@@ -33,6 +33,7 @@
     "react-dom": "^19.3.0",
     "react-schemaorg": "^2.0.1",
     "rehype-stringify": "^10.0.1",
+    "remark-gfm": "^4.0.1",
     "remark-parse": "^11.0.0",
     "remark-rehype": "^11.1.2",
     "schema-dts": "^2.0.0",

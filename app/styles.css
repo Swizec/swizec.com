@@ -212,6 +212,30 @@ main ol {
   list-style: decimal;
 }
 
+/* Keep wide Markdown tables inside the prose column on small screens. */
+.content-table {
+  width: 100%;
+  overflow-x: auto;
+  margin-block: 1.5rem;
+}
+
+.content-table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.content-table :is(th, td) {
+  padding: 0.65rem 0.85rem;
+  border-bottom: 1px solid var(--color-border);
+  text-align: left;
+}
+
+.content-table th {
+  background: var(--color-background-muted);
+  font-weight: 700;
+}
+
 /* Prose headings go all the way to black (900) so they anchor the article.
    Direct children only — the nested listing titles and time markers inside
    .article-archive stay at the 700 chrome baseline. */
