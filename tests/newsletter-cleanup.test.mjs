@@ -4,15 +4,12 @@ import test from 'node:test';
 import * as runtime from 'react/jsx-runtime';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { evaluate, mdxToJs } from 'satteri';
-import { unified } from 'unified';
-import remarkParse from 'remark-parse';
-import remarkRehype from 'remark-rehype';
-import rehypeStringify from 'rehype-stringify';
-import { remarkNewsletterCleanup } from '../mdx-plugins/newsletter-cleanup.mjs';
+import { rssMarkdown } from '../lib/rss-markdown.mjs';
 import { satteriNewsletterCleanup } from '../mdx-plugins/index.mjs';
+import config from '../timber.config.ts';
 
 const options = {
-  features: { gfm: false, frontmatter: true },
+  features: config.mdx.features,
   mdastPlugins: [satteriNewsletterCleanup],
 };
 
@@ -21,15 +18,9 @@ async function renderMdx(source, mdastPlugins = options.mdastPlugins) {
   return renderToStaticMarkup(runtime.jsx(Content, {})).trim();
 }
 
-const rss = unified()
-  .use(remarkParse)
-  .use(remarkNewsletterCleanup)
-  .use(remarkRehype, { allowDangerousHtml: true })
-  .use(rehypeStringify, { allowDangerousHtml: true });
-
 for (const [pipeline, render] of [
   ['MDX', renderMdx],
-  ['RSS', async (source) => String(await rss.process(source)).trim()],
+  ['RSS', async (source) => String(await rssMarkdown.process(source)).trim()],
 ]) {
   test(`${pipeline}: removes an opening greeting, comma, and whitespace and capitalizes the first word`, async () => {
     for (const source of [

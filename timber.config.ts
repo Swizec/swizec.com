@@ -29,11 +29,8 @@ export default {
   mdx: {
     mdastPlugins: [satteriNewsletterCleanup, satteriEmbeds(), satteriStaticFiles(), satteriInlineCodeLang],
     hastPlugins: [satteriHeadings(), satteriShiki],
-    // The old @mdx-js pipeline had no remark-gfm, and ~700 articles contain
-    // GFM-looking syntax (~tildes~, [^footnotes], tables) that renders
-    // literally today. Keep that behavior; enabling gfm is a content
-    // decision, not an upgrade step.
-    features: { gfm: false, frontmatter: true },
+    // Parse GitHub-flavored Markdown, including article tables.
+    features: { gfm: true, frontmatter: true },
   },
   pageExtensions: ['tsx', 'ts', 'jsx', 'js', 'mdx'],
 };

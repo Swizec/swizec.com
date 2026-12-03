@@ -1,23 +1,11 @@
 import { allPages } from 'content-collections';
 import { Feed } from 'feed';
-import { unified } from 'unified';
-import remarkParse from 'remark-parse';
-import remarkRehype from 'remark-rehype';
-import rehypeStringify from 'rehype-stringify';
-import { remarkNewsletterCleanup } from '../../mdx-plugins/newsletter-cleanup.mjs';
+import { rssMarkdown } from '../../lib/rss-markdown.mjs';
 
 const SITE_URL = 'https://swizec.com';
 const FEED_TITLE = 'Swizec Teller';
 const FEED_DESCRIPTION = 'A geek with a hat';
 const AUTHOR = { name: 'Swizec Teller', email: 'hi@swizec.com', link: SITE_URL };
-
-// RSS uses remark/rehype, sharing the newsletter cleanup with the MDX pipeline.
-// allowDangerousHtml passes through any raw HTML already in the prose.
-const markdownToHtml = unified()
-    .use(remarkParse)
-    .use(remarkNewsletterCleanup)
-    .use(remarkRehype, { allowDangerousHtml: true })
-    .use(rehypeStringify, { allowDangerousHtml: true });
 
 /**
  * Select the first `count` prose paragraphs of an article as a markdown
@@ -55,7 +43,7 @@ function extractExcerptMarkdown(content: string, count = 3): string {
 
 async function renderExcerptHtml(content: string, articleUrl: string): Promise<string> {
     const excerpt = extractExcerptMarkdown(content);
-    const html = String(await markdownToHtml.process(excerpt));
+    const html = String(await rssMarkdown.process(excerpt));
     return `${html}\n<p><a href="${articleUrl}">Continue reading →</a></p>`;
 }
 
