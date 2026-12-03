@@ -199,7 +199,9 @@ export function OgCard({
                     </div>
                     <div
                         style={{
-                            display: 'flex',
+                            // Takumi replaces emoji with inline images. Keep
+                            // text in block flow so those images wrap with it.
+                            display: 'block',
                             marginTop: 10,
                             fontSize: titleSize,
                             fontWeight: 900,
@@ -224,7 +226,9 @@ export function OgCard({
                     {description ? (
                         <div
                             style={{
-                                display: 'flex',
+                                // Inline emoji must share the text's line box;
+                                // flex turns the surrounding text into columns.
+                                display: 'block',
                                 marginTop: 22,
                                 fontSize: 27,
                                 lineHeight: 1.34,
