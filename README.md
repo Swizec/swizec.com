@@ -45,7 +45,9 @@ Rendering emoji or CJK text may download Twemoji images or Google Fonts on the
 first render; the resulting PNGs are cached locally and deployed with the post.
 
 The command prints a local HTML preview in `.cache/newsletters/` and a Kit
-broadcast link. If indexing, rendering, committing, or pushing fails, no draft
+broadcast link. As before, all preparation steps run even if an earlier one
+fails; failures and recovery hints are reported before git is skipped.
+If indexing, rendering, committing, or pushing fails, no draft
 is created. If Kit fails after the push, rerun the same command: it finds an
 existing broadcast by article URL without duplicating it or overwriting edits
 made in Kit. On a feature branch it pushes that branch; the email's production

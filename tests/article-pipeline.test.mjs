@@ -83,17 +83,38 @@ test('feature branch publishing pushes that branch and explains production asset
 });
 
 for (const script of ['bin/download-images.ts', 'bin/index-articles.ts']) {
-  test(`${script} failure prevents newsletter preparation, commits, pushes, and drafts`, async () => {
+  test(`${script} failure still runs remaining preparation steps, but prevents commits, pushes, and drafts`, async () => {
     const mock = pipeline({ failure: (cmd, args) => cmd === 'bun' && args[0] === script });
     await assert.rejects(publishArticle({}, mock.dependencies), /Skipping commit, push, and newsletter draft/);
-    assert.deepEqual(mock.events.map((event) => event.cmd), ['bun', 'bun']);
+    assert.deepEqual(mock.events.map((event) => event.kind === 'command' ? [event.cmd, ...event.args] : event.kind), [
+      ['bun', 'bin/download-images.ts'],
+      ['bun', 'bin/index-articles.ts'],
+      'prepare',
+      ['node', 'scripts/build-image-manifest.mjs'],
+    ]);
   });
 }
 
-test('newsletter asset failure prevents manifest generation, commit, push, and draft creation', async () => {
+test('newsletter asset failure still refreshes the manifest, but prevents commit, push, and draft creation', async () => {
   const mock = pipeline({ prepareError: new Error('Cannot render code image') });
-  await assert.rejects(publishArticle({}, mock.dependencies), /Cannot render code image/);
-  assert.deepEqual(mock.events.map((event) => event.kind), ['command', 'command', 'prepare']);
+  await assert.rejects(publishArticle({}, mock.dependencies), /1 of 4 steps failed: newsletter assets/);
+  assert.match(mock.logs.join('\n'), /Cannot render code image/);
+  assert.deepEqual(mock.events.map((event) => event.kind), ['command', 'command', 'prepare', 'command']);
+  assert.deepEqual(mock.events.at(-1).args, ['scripts/build-image-manifest.mjs']);
+});
+
+test('preparation failures retain recovery hints and a combined summary before git is skipped', async () => {
+  const mock = pipeline({
+    failure: (cmd) => cmd === 'bun' || cmd === 'node',
+    prepareError: new Error('Cannot render code image'),
+  });
+  await assert.rejects(publishArticle({}, mock.dependencies), /4 of 4 steps failed: fix-images, index-articles, newsletter assets, image manifest/);
+  const logs = mock.logs.join('\n');
+  assert.match(logs, /rerun `bun bin\/download-images.ts`/);
+  assert.match(logs, /OPENAI_API_KEY and POSTGRES_URL/);
+  assert.match(logs, /Cannot render code image/);
+  assert.match(logs, /rerun `pnpm images`/);
+  assert.equal(mock.events.some((event) => event.cmd === 'git' || event.kind === 'draft'), false);
 });
 
 for (const [name, failure] of [
