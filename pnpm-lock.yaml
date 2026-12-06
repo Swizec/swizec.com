@@ -111,6 +111,9 @@ importers:
       github-slugger:
         specifier: ^2.0.0
         version: 2.0.0
+      gray-matter:
+        specifier: ^4.0.3
+        version: 4.0.3
       satteri:
         specifier: ^0.10.5
         version: 0.10.5

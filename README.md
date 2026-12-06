@@ -8,9 +8,49 @@ The site and blog for swizec.com, built with [TimberJS](https://timberjs.com) (V
 pnpm dev        # dev server on :3000
 pnpm build      # production build into .vercel/output
 pnpm article    # after writing a post: fix images, index for related-articles,
-                # refresh the image manifest, commit pages/ and push
+                # render newsletter assets, refresh image manifest, commit/push,
+                # then create a ConvertKit (Kit) draft with title + rendered HTML
 pnpm images     # regenerate lib/image-manifest.json after adding/changing images
+pnpm newsletter:preview # render the latest article locally without creating a draft
 ```
+
+`pnpm article` uses the blog post with the latest `published` date. To select a
+specific post (or disambiguate two posts on the same date), run:
+
+```bash
+pnpm article "Publish my article" --article pages/blog/my-article/index.mdx
+pnpm newsletter:preview pages/blog/my-article/index.mdx
+```
+
+Set `CONVERTKIT_APIKEY_V4` in `.env.local` (the same v4 key used by signup forms).
+The script also reads `.env`, `.env.development`, and mode-specific local files;
+existing shell environment variables take precedence. Kit uses your account's
+default email template, or `CONVERTKIT_EMAIL_TEMPLATE_ID` when set. Drafts are
+private and unscheduled; review and send them in Kit.
+
+The newsletter keeps `[name|Friend]` personalization and renders `[sparkjoy|slug]`
+as clickable feedback links with subscriber attribution. YouTube embeds use
+YouTube's thumbnail; social embeds try techletter.app's screenshot Lambda.
+That Lambda currently lacks Bluesky support, so Bluesky falls back to a
+blog-hosted Takumi image of the public post, including attached media.
+Fenced code and HTML code blocks use the blog's Shiki highlighting and Takumi
+to create PNGs under the article's `img/newsletter/` directory. Body images and code PNGs are
+listed in `newsletter-assets.json`, committed with the article, and copied by
+the production build to stable `https://swizec.com/page-assets/...` URLs. Those
+URLs become available when the production deployment finishes. Old code images
+remain deployed so previously sent newsletters keep working.
+Rendering emoji or CJK text may download Twemoji images or Google Fonts on the
+first render; the resulting PNGs are cached locally and deployed with the post.
+
+The command prints a local HTML preview in `.cache/newsletters/` and a Kit
+broadcast link. If indexing, rendering, committing, or pushing fails, no draft
+is created. If Kit fails after the push, rerun the same command: it finds an
+existing broadcast by article URL without duplicating it or overwriting edits
+made in Kit. On a feature branch it pushes that branch; the email's production
+image URLs become available after the branch is merged and deployed.
+
+Run `pnpm test:newsletter` for rendering, asset deployment, pipeline ordering,
+and mocked Kit API tests. `pnpm test:markdown` covers blog/RSS rendering.
 
 ## Layout
 

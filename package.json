@@ -5,10 +5,12 @@
   "packageManager": "pnpm@10.24.0",
   "scripts": {
     "dev": "vite dev",
-    "build": "vite build && node scripts/copy-hero-images.mjs && node scripts/copy-wp-content.mjs && node scripts/patch-vercel-images.mjs",
+    "build": "vite build && node scripts/copy-hero-images.mjs && node scripts/copy-newsletter-assets.mjs && node scripts/copy-wp-content.mjs && node scripts/patch-vercel-images.mjs",
     "preview": "vite preview",
     "images": "node scripts/build-image-manifest.mjs",
     "article": "node scripts/new-article.mjs",
+    "newsletter:preview": "node scripts/preview-newsletter.mjs",
+    "test:newsletter": "node --experimental-strip-types --test tests/newsletter-*.test.mjs tests/article-pipeline.test.mjs",
     "backfill-sparkjoy": "node scripts/backfill-sparkjoy-counts.mjs",
     "test:sparkjoy": "node --experimental-strip-types --test tests/sparkjoy-rate-limit.test.mjs",
     "test:markdown": "node --experimental-strip-types --test tests/newsletter-cleanup.test.mjs tests/markdown-tables.test.mjs"
@@ -50,6 +52,7 @@
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "github-slugger": "^2.0.0",
+    "gray-matter": "^4.0.3",
     "satteri": "^0.10.5",
     "typescript": "^7.0.2",
     "vite": "^8.3.0",

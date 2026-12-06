@@ -16,6 +16,10 @@ import remarkParseFrontmatter from "remark-parse-frontmatter"
 import prettier from "prettier"
 import { write } from "bun"
 import * as datefns from "date-fns"
+import { youtubeEmbed } from "../mdx-plugins/youtube.mjs"
+import { twitterEmbed } from "../mdx-plugins/twitter.mjs"
+import { blueskyEmbed } from "../mdx-plugins/bluesky.mjs"
+import { codeSandboxEmbed } from "../mdx-plugins/codesandbox.mjs"
 
 const streamPipeline = util.promisify(stream.pipeline)
 // timber structure: articles live in pages/blog (was src/pages/blog on Gatsby)
@@ -23,13 +27,29 @@ const articlesPath = path.join(__dirname, "../pages/blog")
 const ACCEPTED_FILES = ["jpg", "jpeg", "png", "gif", "svg"]
 
 glob(path.join(articlesPath, "/*/*.mdx"), {}, async (err, files) => {
-  const newishFiles = await asyncFilter<string>(files, (file, index, files) =>
-    isRecentFile(file)
-  )
+  if (err) {
+    console.error(err)
+    process.exitCode = 1
+    return
+  }
+  try {
+    const newishFiles = await asyncFilter<string>(files, (file, index, files) =>
+      isRecentFile(file)
+    )
 
-  await Promise.allSettled(newishFiles.map((file) => processArticle(file)))
+    const results = await Promise.allSettled(newishFiles.map((file) => processArticle(file)))
+    for (const result of results) {
+      if (result.status === "rejected") {
+        console.error(result.reason)
+        process.exitCode = 1
+      }
+    }
 
-  console.log("Done.")
+    console.log("Done.")
+  } catch (error) {
+    console.error(error)
+    process.exitCode = 1
+  }
 })
 
 interface ImageNode extends Node {
@@ -81,6 +101,12 @@ async function processArticle(file: string) {
 
       visit(tree, "image", (node: ImageNode) => {
         if (node.url && node.url.startsWith("http")) {
+          // Image-shaped embeds are rendered by the blog/newsletter; their
+          // source is an HTML page, not a file for the image downloader.
+          const context = { components: new Set() }
+          if ([youtubeEmbed, twitterEmbed, blueskyEmbed, codeSandboxEmbed].some(
+            (embed) => embed(node.url, context)
+          )) return
           if (!node.url.startsWith("https")) {
             node.url = node.url.replace(/^http/, "https")
             shouldWriteFile = true
@@ -92,7 +118,7 @@ async function processArticle(file: string) {
         }
       })
 
-      await Promise.allSettled(
+      const results = await Promise.allSettled(
         nodes.map(async (node) => {
           await fsExtra.ensureDir(imgDir)
           const nodeChanged = await fixImageNodeToLocalFile(node, imgDir)
@@ -102,6 +128,12 @@ async function processArticle(file: string) {
           }
         })
       )
+      for (const result of results) {
+        if (result.status === "rejected") {
+          console.error(result.reason)
+          process.exitCode = 1
+        }
+      }
     })
     .process(await vfile.read(file))
 
@@ -284,6 +316,7 @@ async function fixImageNodeToLocalFile(
       `Error downloading image from ${node.url}:`,
       (err as Error).message
     )
+    process.exitCode = 1
   }
 
   return false
