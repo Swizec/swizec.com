@@ -13,11 +13,11 @@ function inside(base, file) {
 }
 
 export function assetUrl(relativePath) {
-  return `${SITE_URL}/page-assets/${relativePath.split('/').map(encodeURIComponent).join('/')}`;
+  return `${SITE_URL}/${relativePath.split('/').map(encodeURIComponent).join('/')}`;
 }
 
 // Record exactly the files the email needs. Vite hashes imported body images;
-// these stable aliases also work before the new deployment has finished.
+// copy these files to their article-relative URLs when the article deploys.
 export function newsletterAssets(articleFile, { root = process.cwd() } = {}) {
   const pages = path.join(root, 'pages');
   const directory = path.dirname(articleFile);
@@ -46,7 +46,11 @@ export function newsletterAssets(articleFile, { root = process.cwd() } = {}) {
   return {
     record,
     async resolve(url) {
-      if (/^(?:https?:)?\/\//i.test(url)) return new URL(url, SITE_URL).href;
+      if (/^(?:https?:)?\/\//i.test(url)) {
+        const absolute = new URL(url, SITE_URL);
+        if (absolute.origin !== SITE_URL) return absolute.href;
+        url = absolute.pathname + absolute.search + absolute.hash;
+      }
       if (/^[a-z][a-z\d+.-]*:/i.test(url)) return url;
       if (url.startsWith('#')) return `${SITE_URL}/${inside(pages, articleFile).replace(/index\.mdx?$/, '')}${url}`;
       const suffixIndex = url.search(/[?#]/);
@@ -57,6 +61,11 @@ export function newsletterAssets(articleFile, { root = process.cwd() } = {}) {
       }
       if (pathname.startsWith('/pages/')) {
         return (await record(await assetPath(pages, pathname.slice('/pages/'.length)))) + suffix;
+      }
+      // Already-canonical article assets still need recording: linking to a
+      // public path alone does not make Vite include an unimported file.
+      if (/^\/blog\/[^/]+\/.+\.[^/]+$/.test(pathname) && !/\.mdx?$/i.test(pathname)) {
+        return (await record(await assetPath(pages, pathname.slice(1)))) + suffix;
       }
       if (pathname.startsWith('/')) return `${SITE_URL}${url}`;
       // Relative article links remain links; only file assets need a CDN alias.
@@ -82,7 +91,7 @@ export function newsletterAssets(articleFile, { root = process.cwd() } = {}) {
   };
 }
 
-export async function copyNewsletterAssets({ root = process.cwd(), output = path.join(root, '.vercel/output/static/page-assets') } = {}) {
+export async function copyNewsletterAssets({ root = process.cwd(), output = path.join(root, '.vercel/output/static') } = {}) {
   const pages = path.join(root, 'pages');
   const assets = new Set();
   async function scan(directory) {
@@ -100,8 +109,7 @@ export async function copyNewsletterAssets({ root = process.cwd(), output = path
     const normalized = inside(pages, source);
     const destination = path.join(output, normalized);
     await mkdir(path.dirname(destination), { recursive: true });
-    // Preserve bytes (including GIF animation and crisp code); hero copying
-    // may have downscaled the same URL earlier in the build.
+    // Preserve bytes, including GIF animation and crisp generated code.
     await copyFile(source, destination);
   }
   return assets.size;

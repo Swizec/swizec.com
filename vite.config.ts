@@ -33,6 +33,8 @@ const MIME: Record<string, string> = {
 //   /page-assets/<path>  — hero images (frontmatter strings, resolved relative
 //                          to the MDX file). In prod these are copied to the
 //                          static output by scripts/copy-hero-images.mjs.
+//   /blog/<article>/... — newsletter images and attachments at their article
+//                          paths, copied by scripts/copy-newsletter-assets.mjs.
 //   /wp-content/<path>   — legacy WordPress uploads from static/wp-content;
 //                          referenced ones are copied to the static output by
 //                          scripts/copy-wp-content.mjs.
@@ -54,6 +56,8 @@ const pagesColocatedAssets = {
         rel = url; // static/wp-content and static/pdfs mirror the public paths
       } else if (/^\/pages\/.+\.[^./]+$/.test(url) && !/\.mdx?$/.test(url)) {
         rel = url.slice('/pages/'.length);
+      } else if (/^\/blog\/[^/]+\/.+\.[^/]+$/.test(url) && MIME[path.extname(url).toLowerCase()]) {
+        rel = url.slice(1);
       } else {
         return next();
       }

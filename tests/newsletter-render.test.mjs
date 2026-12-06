@@ -38,11 +38,11 @@ test('local images, references, raw HTML images and file links use staged asset 
   const assets = [];
   const resolveAsset = async (url) => {
     assets.push(url);
-    return `https://swizec.com/page-assets/blog/test-article/${url.replace(/^\.\//, '')}`;
+    return `https://swizec.com/blog/test-article/${url.replace(/^\.\//, '')}`;
   };
   const html = await render('![An image](./img/photo.png)\n\n![Referenced][image]\n\n[image]: ./img/another.png\n\n<a href="./guide.pdf">Guide</a>\n\n<img src="./img/raw.png" alt="Raw" />\n\n[Download](./slides.pdf)', { resolveAsset });
   assert.deepEqual(assets, ['./img/photo.png', './img/another.png', './guide.pdf', './img/raw.png', './slides.pdf']);
-  assert.match(html, /src="https:\/\/swizec.com\/page-assets\/blog\/test-article\/img\/photo.png"/);
+  assert.match(html, /src="https:\/\/swizec.com\/blog\/test-article\/img\/photo.png"/);
   assert.match(html, /alt="An image"/);
   assert.match(html, /max-width:100%/);
   assert.doesNotMatch(html, /(?:src|href)="\.\//);
@@ -84,14 +84,14 @@ test('Bluesky falls back to a blog-hosted post image only when its screenshot fa
   const fallbackCalls = [];
   const renderBluesky = async (input) => {
     fallbackCalls.push(input);
-    return { src: 'https://swizec.com/page-assets/blog/example/img/newsletter/bluesky.png', width: 600, height: 220 };
+    return { src: 'https://swizec.com/blog/example/img/newsletter/bluesky.png', width: 600, height: 220 };
   };
   const html = await render(`${source}\n\n${source}`, {
     fetchImpl: async () => ({ ok: false, status: 500 }),
     renderBluesky,
   });
   assert.deepEqual(fallbackCalls, [{ url: source }]);
-  assert.equal(html.match(/src="https:\/\/swizec.com\/page-assets\/blog\/example\/img\/newsletter\/bluesky.png"/g).length, 2);
+  assert.equal(html.match(/src="https:\/\/swizec.com\/blog\/example\/img\/newsletter\/bluesky.png"/g).length, 2);
   assert.match(html, /width="600" height="220"/);
   assert.ok(html.includes(`href="${source}"`));
 
@@ -114,7 +114,7 @@ test('fenced code uses generated images, scaled for email, with literal code as 
   const html = await render('```tsx title="demo"\nconst example = "<hello>";\n```', {
     renderCode: async (input) => {
       calls.push(input);
-      return { src: 'https://swizec.com/page-assets/blog/test-article/img/newsletter/code.png', width: 1200, height: 400 };
+      return { src: 'https://swizec.com/blog/test-article/img/newsletter/code.png', width: 1200, height: 400 };
     },
   });
   assert.deepEqual(calls, [{ code: 'const example = "<hello>";', lang: 'tsx', meta: 'title="demo"' }]);

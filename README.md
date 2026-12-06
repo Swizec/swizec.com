@@ -36,7 +36,9 @@ blog-hosted Takumi image of the public post, including attached media.
 Fenced code and HTML code blocks use the blog's Shiki highlighting and Takumi
 to create PNGs under the article's `img/newsletter/` directory. Body images and code PNGs are
 listed in `newsletter-assets.json`, committed with the article, and copied by
-the production build to stable `https://swizec.com/page-assets/...` URLs. Those
+the production build to article-relative URLs such as
+`https://swizec.com/blog/my-article/img/photo.png` and
+`https://swizec.com/blog/my-article/img/newsletter/code-<hash>.png`. Those
 URLs become available when the production deployment finishes. Old code images
 remain deployed so previously sent newsletters keep working.
 Rendering emoji or CJK text may download Twemoji images or Google Fonts on the

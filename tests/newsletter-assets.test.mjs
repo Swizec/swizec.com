@@ -28,13 +28,13 @@ test('local newsletter assets resolve to encoded deployment URLs and keep query 
   await put('pages/blog/example/handout.pdf', 'PDF bytes');
   await put('pages/blog/example/img/100%.png', 'literal percent bytes');
   const assets = newsletterAssets(articleFile, { root });
-  const expected = 'https://swizec.com/page-assets/blog/example/img/photo%20with%20space%20%26%20caf%C3%A9.png';
+  const expected = 'https://swizec.com/blog/example/img/photo%20with%20space%20%26%20caf%C3%A9.png';
   assert.equal(await assets.resolve('./img/photo%20with%20space%20%26%20caf%C3%A9.png'), expected);
   assert.equal(await assets.resolve('./img/photo%20with%20space%20%26%20caf%C3%A9.png?v=2#crop'), `${expected}?v=2#crop`);
   assert.equal(await assets.resolve('/pages/blog/example/img/photo%20with%20space%20%26%20caf%C3%A9.png'), expected);
   assert.equal(await assets.resolve('/page-assets/blog/example/img/photo%20with%20space%20%26%20caf%C3%A9.png'), expected);
-  assert.equal(await assets.resolve('./handout.pdf'), 'https://swizec.com/page-assets/blog/example/handout.pdf');
-  assert.equal(await assets.resolve('./img/100%.png'), 'https://swizec.com/page-assets/blog/example/img/100%25.png');
+  assert.equal(await assets.resolve('./handout.pdf'), 'https://swizec.com/blog/example/handout.pdf');
+  assert.equal(await assets.resolve('./img/100%.png'), 'https://swizec.com/blog/example/img/100%25.png');
   assert.equal(await assets.resolve('../related/index.mdx#section'), 'https://swizec.com/blog/related#section');
   assert.equal(await assets.resolve('#section'), 'https://swizec.com/blog/example/#section');
   assert.equal(await assets.resolve('/wp-content/uploads/example.gif'), 'https://swizec.com/wp-content/uploads/example.gif');
@@ -64,12 +64,36 @@ test('asset manifests retain older code images and deployment copies preserve ev
   await assets.save();
   const manifest = JSON.parse(await readFile(path.join(path.dirname(articleFile), ASSET_MANIFEST), 'utf8'));
   assert.deepEqual(manifest.assets, [gif, oldCode]);
-  const output = path.join(root, 'deploy/page-assets');
-  // A previous hero-copy pass may have downscaled an asset at this URL.
-  await put(`deploy/page-assets/${gif}`, 'downscaled placeholder');
+  const output = path.join(root, 'deploy/static');
+  // A previous copy may already exist at the article asset URL.
+  await put(`deploy/static/${gif}`, 'downscaled placeholder');
   assert.equal(await copyNewsletterAssets({ root, output }), 2);
   for (const relative of [gif, oldCode]) {
     assert.deepEqual(await readFile(path.join(output, relative)), await readFile(path.join(root, 'pages', relative)));
+  }
+});
+
+test('root-relative and absolute blog asset URLs are recorded at their article paths for deployment', async (t) => {
+  const { root, put, article } = await fixture(t);
+  const articleFile = await article('example');
+  await put('pages/blog/example/img/root.png', 'root-relative image');
+  await put('pages/blog/example/img/absolute image.png', 'absolute image');
+  await put('pages/blog/example/img/protocol.png', 'protocol-relative image');
+  const assets = newsletterAssets(articleFile, { root });
+  assert.equal(await assets.resolve('/blog/example/img/root.png'), 'https://swizec.com/blog/example/img/root.png');
+  assert.equal(await assets.resolve('https://swizec.com/blog/example/img/absolute%20image.png?raw=1#crop'), 'https://swizec.com/blog/example/img/absolute%20image.png?raw=1#crop');
+  assert.equal(await assets.resolve('//swizec.com/blog/example/img/protocol.png'), 'https://swizec.com/blog/example/img/protocol.png');
+  assert.equal(await assets.resolve('https://swizec.com/wp-content/uploads/legacy.png'), 'https://swizec.com/wp-content/uploads/legacy.png');
+  await assets.save();
+  const manifest = JSON.parse(await readFile(path.join(path.dirname(articleFile), ASSET_MANIFEST), 'utf8'));
+  assert.deepEqual(manifest.assets, [
+    'blog/example/img/absolute image.png',
+    'blog/example/img/protocol.png',
+    'blog/example/img/root.png',
+  ]);
+  assert.equal(await copyNewsletterAssets({ root }), 3);
+  for (const relative of manifest.assets) {
+    assert.deepEqual(await readFile(path.join(root, '.vercel/output/static', relative)), await readFile(path.join(root, 'pages', relative)));
   }
 });
 
@@ -77,7 +101,7 @@ test('asset resolution rejects traversal, missing files, and directories', async
   const { root, article } = await fixture(t);
   const articleFile = await article('example');
   const assets = newsletterAssets(articleFile, { root });
-  for (const url of ['../../../secret.png', '/pages/../secret.png', '/page-assets/%2E%2E/secret.png']) {
+  for (const url of ['../../../secret.png', '/pages/../secret.png', '/page-assets/%2E%2E/secret.png', '/blog/../../secret.png', '/blog/%2E%2E/%2E%2E/secret.png']) {
     await assert.rejects(assets.resolve(url), /inside pages/);
   }
   await assert.rejects(assets.resolve('./missing.png'), { code: 'ENOENT' });
@@ -136,8 +160,9 @@ test('prepareNewsletter renders a complete draft and deploys all local and gener
   assert.equal(draft.articleUrl, 'https://swizec.com/blog/example/');
   assert.equal(await readFile(draft.preview, 'utf8'), draft.html);
   assert.match(draft.html, /<strong>ready<\/strong>/);
-  assert.match(draft.html, /https:\/\/swizec\.com\/page-assets\/blog\/example\/img\/local%20image\.png/);
-  assert.match(draft.html, /https:\/\/swizec\.com\/page-assets\/blog\/example\/handout\.pdf/);
+  assert.match(draft.html, /https:\/\/swizec\.com\/blog\/example\/img\/local%20image\.png/);
+  assert.match(draft.html, /https:\/\/swizec\.com\/blog\/example\/handout\.pdf/);
+  assert.doesNotMatch(draft.html, /https:\/\/swizec\.com\/page-assets\//);
   assert.match(draft.html, /https:\/\/i\.ytimg\.com\/vi\/dQw4w9WgXcQ\/hqdefault\.jpg/);
   assert.match(draft.html, /vote=thumbsup/);
   assert.match(draft.html, /subscriber\.email_address/);
@@ -161,7 +186,7 @@ test('prepareNewsletter renders a complete draft and deploys all local and gener
   const secondManifest = JSON.parse(await readFile(manifestFile, 'utf8'));
   assert.ok(secondManifest.assets.includes(oldCode));
   assert.equal(secondManifest.assets.filter((asset) => /\/newsletter\/code-/.test(asset)).length, 2);
-  const output = path.join(root, '.vercel/output/static/page-assets');
+  const output = path.join(root, '.vercel/output/static');
   assert.equal(await copyNewsletterAssets({ root }), secondManifest.assets.length);
   for (const relative of secondManifest.assets) {
     assert.deepEqual(await readFile(path.join(output, relative)), await readFile(path.join(root, 'pages', relative)));
@@ -199,13 +224,13 @@ test('a failed Bluesky screenshot produces a blog-hosted post image included in 
   assert.equal(manifest.assets.length, 1);
   const [relative] = manifest.assets;
   assert.match(relative, /^blog\/bluesky-fallback\/img\/newsletter\/bluesky-[a-f\d]+\.png$/);
-  const publicUrl = `https://swizec.com/page-assets/${relative}`;
+  const publicUrl = `https://swizec.com/${relative}`;
   assert.equal(draft.html.split(`src="${publicUrl}"`).length - 1, 2);
   assert.ok(draft.html.includes(`href="${source}"`));
   const png = await readFile(path.join(root, 'pages', relative));
   assert.equal(png.toString('hex', 0, 8), '89504e470d0a1a0a');
   assert.equal(png.readUInt32BE(16), 1200);
   assert.equal(await copyNewsletterAssets({ root }), 1);
-  const deployed = path.join(root, '.vercel/output/static/page-assets', relative);
+  const deployed = path.join(root, '.vercel/output/static', relative);
   assert.deepEqual(await readFile(deployed), png);
 });

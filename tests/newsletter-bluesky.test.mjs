@@ -54,12 +54,12 @@ test('Bluesky fallback fetches public post media, produces a reusable blog-hoste
     assert.equal(url, 'https://cdn.bsky.app/photo.jpg');
     return new Response(photograph, { headers: { 'Content-Type': 'image/jpeg' } });
   };
-  const options = { url: 'https://bsky.app/profile/author.bsky.social/post/abc123', outputDir, publicBaseUrl: 'https://swizec.com/page-assets/blog/example/img/newsletter/', fetchImpl };
+  const options = { url: 'https://bsky.app/profile/author.bsky.social/post/abc123', outputDir, publicBaseUrl: 'https://swizec.com/blog/example/img/newsletter/', fetchImpl };
   const result = await renderBlueskyImage(options);
   assert.equal(new URL(calls[0]).searchParams.get('uri'), 'at://author.bsky.social/app.bsky.feed.post/abc123');
   assert.equal(new URL(calls[0]).searchParams.get('depth'), '0');
   assert.deepEqual(calls.slice(1), ['https://cdn.bsky.app/photo.jpg']);
-  assert.match(result.src, /^https:\/\/swizec.com\/page-assets\/blog\/example\/img\/newsletter\/bluesky-[a-f0-9]{24}\.png$/);
+  assert.match(result.src, /^https:\/\/swizec.com\/blog\/example\/img\/newsletter\/bluesky-[a-f0-9]{24}\.png$/);
   assert.equal(result.width, 600);
   const png = await readFile(result.path);
   const metadata = await sharp(png).metadata();
@@ -77,7 +77,7 @@ test('Bluesky fallback fetches public post media, produces a reusable blog-hoste
 test('unavailable Bluesky posts and failed media downloads fail explicitly', async (t) => {
   const outputDir = await mkdtemp(path.join(os.tmpdir(), 'newsletter-bluesky-errors-'));
   t.after(() => rm(outputDir, { recursive: true, force: true }));
-  const options = { url: 'https://bsky.app/profile/author.bsky.social/post/abc123', outputDir, publicBaseUrl: 'https://swizec.com/page-assets/test/' };
+  const options = { url: 'https://bsky.app/profile/author.bsky.social/post/abc123', outputDir, publicBaseUrl: 'https://swizec.com/test/' };
   await assert.rejects(renderBlueskyImage({ ...options, fetchImpl: async () => new Response('{}', { status: 404 }) }), /lookup failed \(404\)/);
   await assert.rejects(renderBlueskyImage({ ...options, fetchImpl: async () => new Response(JSON.stringify({ thread: { $type: 'app.bsky.feed.defs#notFoundPost' } })) }), /unavailable/);
   const fetchImpl = async (url) => url.startsWith('https://public.api.bsky.app/')

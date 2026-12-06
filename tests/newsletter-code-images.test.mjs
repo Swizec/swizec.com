@@ -13,7 +13,7 @@ test('code images use blog syntax colors, deploy-ready URLs, and reusable 2x PNG
     code: 'const greeting = "Hello newsletter";\n\nconsole.log(greeting);',
     lang: 'js',
     outputDir,
-    publicBaseUrl: 'https://swizec.com/page-assets/blog/example/img/newsletter/',
+    publicBaseUrl: 'https://swizec.com/blog/example/img/newsletter/',
   };
   const result = await renderCodeImage(options);
   assert.equal(result.width, 600);
@@ -47,7 +47,7 @@ test('unknown languages remain legible and long unbroken lines expand the image 
     code: '<plain text with no supported language>',
     lang: 'unknown-language',
     outputDir,
-    publicBaseUrl: 'https://swizec.com/page-assets/blog/example/img/newsletter',
+    publicBaseUrl: 'https://swizec.com/blog/example/img/newsletter',
   };
   const short = await renderCodeImage(options);
   const long = await renderCodeImage({ ...options, code: 'abcdefghij'.repeat(30) });
@@ -69,7 +69,7 @@ test('installed Unicode subsets draw Latin extensions, Greek, and Cyrillic inste
   t.after(() => rm(outputDir, { recursive: true, force: true }));
   const options = {
     outputDir,
-    publicBaseUrl: 'https://swizec.com/page-assets/blog/example/img/newsletter/',
+    publicBaseUrl: 'https://swizec.com/blog/example/img/newsletter/',
     fetchImpl: () => { throw new Error('Local font subsets must not need the network'); },
   };
   // U+0378 is unassigned and renders as the missing-glyph box. Each actual
@@ -102,7 +102,7 @@ test('emoji use Takumi image assets and CJK uses a downloaded font subset, with 
   const options = {
     code: 'Hello 👋 🚀 日本語',
     outputDir,
-    publicBaseUrl: 'https://swizec.com/page-assets/blog/example/img/newsletter/',
+    publicBaseUrl: 'https://swizec.com/blog/example/img/newsletter/',
     fetchImpl,
   };
   const result = await renderCodeImage(options);
@@ -128,7 +128,7 @@ test('failed glyph downloads fail clearly and do not cache an incomplete code im
   await assert.rejects(renderCodeImage({
     code: 'Hello 👋',
     outputDir,
-    publicBaseUrl: 'https://swizec.com/page-assets/blog/example/img/newsletter/',
+    publicBaseUrl: 'https://swizec.com/blog/example/img/newsletter/',
     fetchImpl: async () => new Response('Unavailable', { status: 404 }),
   }), /Could not render newsletter code image.*HTTP 404/);
   assert.deepEqual(await readdir(outputDir), []);
