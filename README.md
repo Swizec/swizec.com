@@ -25,7 +25,7 @@ pnpm newsletter:preview pages/blog/my-article/index.mdx
 Set `CONVERTKIT_APIKEY_V4` in `.env.local` (the same v4 key used by signup forms).
 The script also reads `.env`, `.env.development`, and mode-specific local files;
 existing shell environment variables take precedence. Kit uses your account's
-default email template, or `CONVERTKIT_EMAIL_TEMPLATE_ID` when set. Drafts are
+email template **29838**, or `CONVERTKIT_EMAIL_TEMPLATE_ID` when set. Drafts are
 private and unscheduled; review and send them in Kit.
 
 The newsletter keeps `[name|Friend]` personalization and renders `[sparkjoy|slug]`

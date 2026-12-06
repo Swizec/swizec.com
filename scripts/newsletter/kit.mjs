@@ -19,7 +19,7 @@ export async function createNewsletterDraft({
   html,
   previewText = '',
   apiKey = process.env.CONVERTKIT_APIKEY_V4,
-  emailTemplateId = process.env.CONVERTKIT_EMAIL_TEMPLATE_ID,
+  emailTemplateId = process.env.CONVERTKIT_EMAIL_TEMPLATE_ID || 29838,
   fetchImpl = fetch,
 }) {
   if (!apiKey?.trim()) {
@@ -36,8 +36,8 @@ export async function createNewsletterDraft({
   canonical.hash = '';
   canonical.pathname = `${canonical.pathname.replace(/\/+$/, '')}/`;
   const description = `swizec.com article: ${canonical.href}`;
-  const templateId = emailTemplateId ? Number(emailTemplateId) : undefined;
-  if (templateId !== undefined && (!Number.isSafeInteger(templateId) || templateId <= 0)) {
+  const templateId = Number(emailTemplateId);
+  if (!Number.isSafeInteger(templateId) || templateId <= 0) {
     throw new Error('CONVERTKIT_EMAIL_TEMPLATE_ID must be a positive integer.');
   }
 
@@ -106,7 +106,7 @@ export async function createNewsletterDraft({
     public: false,
     published_at: null,
     send_at: null,
-    ...(templateId === undefined ? {} : { email_template_id: templateId }),
+    email_template_id: templateId,
   };
   const result = await request('/broadcasts', body);
   return broadcastResult(result?.broadcast, true);

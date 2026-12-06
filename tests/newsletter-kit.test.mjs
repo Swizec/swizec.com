@@ -32,7 +32,13 @@ function mockKit(responses) {
   };
 }
 
-test('creates a private unscheduled broadcast using article subject and rendered HTML', async () => {
+test('creates a private unscheduled broadcast with template 29838, article subject, and rendered HTML', async (t) => {
+  const configuredTemplate = process.env.CONVERTKIT_EMAIL_TEMPLATE_ID;
+  delete process.env.CONVERTKIT_EMAIL_TEMPLATE_ID;
+  t.after(() => {
+    if (configuredTemplate === undefined) delete process.env.CONVERTKIT_EMAIL_TEMPLATE_ID;
+    else process.env.CONVERTKIT_EMAIL_TEMPLATE_ID = configuredTemplate;
+  });
   const kit = mockKit([json(list()), json({ broadcast: { id: 42 } }, 201)]);
   assert.deepEqual(await createNewsletterDraft({ ...options, ...kit }), {
     id: 42, url: 'https://app.kit.com/broadcasts/42', created: true,
@@ -51,6 +57,7 @@ test('creates a private unscheduled broadcast using article subject and rendered
     public: false,
     published_at: null,
     send_at: null,
+    email_template_id: 29838,
   });
 });
 
