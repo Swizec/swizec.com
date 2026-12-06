@@ -59,6 +59,13 @@ function highlight(highlighter, code, lang, metaString = '') {
   return toReactProperties(fragment.children[0]);
 }
 
+// The newsletter turns this same highlighted tree into a Takumi image, so
+// language fallback and token colors stay in sync with the blog.
+export async function highlightCode(code, lang, metaString = '') {
+  const highlighter = await getHighlighter();
+  return highlight(highlighter, code, resolveLang(highlighter, lang), metaString);
+}
+
 function languageOf(codeElement) {
   if (codeElement.data?.lang) return codeElement.data.lang;
   const classes = codeElement.properties?.className;
@@ -77,10 +84,8 @@ export const satteriShiki = defineHastPlugin({
         const head = node.children[0];
         if (!head || head.type !== 'element' || head.tagName !== 'code') return;
 
-        const highlighter = await getHighlighter();
-        const lang = resolveLang(highlighter, languageOf(head));
         const meta = head.data?.meta ?? head.properties?.metastring?.toString() ?? '';
-        return highlight(highlighter, ctx.textContent(head), lang, meta);
+        return highlightCode(ctx.textContent(head), languageOf(head), meta);
       },
     },
     {
@@ -94,9 +99,7 @@ export const satteriShiki = defineHastPlugin({
         const match = raw.match(RE_TAILING_CURLY_COLON);
         if (!match) return;
 
-        const highlighter = await getHighlighter();
-        const lang = resolveLang(highlighter, match[2]);
-        const pre = highlight(highlighter, match[1] ?? raw, lang);
+        const pre = await highlightCode(match[1] ?? raw, match[2]);
         if (pre.type === 'element' && pre.tagName === 'pre') pre.tagName = 'span';
         return pre;
       },

@@ -38,7 +38,7 @@ async function getLastIndexedDate() {
   const { rows } =
     await sql`select published_date from article_embeddings where published_date is not null order by published_date desc limit 1`
 
-  return new Date(rows[0].published_date)
+  return rows.length ? new Date(rows[0].published_date) : new Date(0)
 }
 
 async function getIndexedUrls() {
@@ -121,6 +121,7 @@ async function indexArticle(
         )`
   } catch (e) {
     console.error(e)
+    process.exitCode = 1
   }
 }
 
