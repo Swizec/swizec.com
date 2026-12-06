@@ -1,0 +1,487 @@
+
+> swizec.com@ test:newsletter /Users/Swizec/Documents/websites/swizec.com
+> node --experimental-strip-types --test tests/newsletter-*.test.mjs tests/article-pipeline.test.mjs
+
+(node:80275) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+TAP version 13
+# (node:80276) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: prepares newsletter assets before the manifest and commit; creates the draft only after pushing
+ok 1 - prepares newsletter assets before the manifest and commit; creates the draft only after pushing
+  ---
+  duration_ms: 2.987194
+  ...
+# Subtest: commit uses explicit output pathspecs, leaving unrelated staged changes alone
+ok 2 - commit uses explicit output pathspecs, leaving unrelated staged changes alone
+  ---
+  duration_ms: 0.500417
+  ...
+# Subtest: a retry with no staged changes still pushes and looks up the draft
+ok 3 - a retry with no staged changes still pushes and looks up the draft
+  ---
+  duration_ms: 0.321998
+  ...
+# Subtest: feature branch publishing pushes that branch and explains production asset availability
+ok 4 - feature branch publishing pushes that branch and explains production asset availability
+  ---
+  duration_ms: 0.429873
+  ...
+# Subtest: bin/download-images.ts failure still runs remaining preparation steps, but prevents commits, pushes, and drafts
+ok 5 - bin/download-images.ts failure still runs remaining preparation steps, but prevents commits, pushes, and drafts
+  ---
+  duration_ms: 1.265243
+  ...
+# Subtest: bin/index-articles.ts failure still runs remaining preparation steps, but prevents commits, pushes, and drafts
+ok 6 - bin/index-articles.ts failure still runs remaining preparation steps, but prevents commits, pushes, and drafts
+  ---
+  duration_ms: 0.339248
+  ...
+# Subtest: newsletter asset failure still refreshes the manifest, but prevents commit, push, and draft creation
+ok 7 - newsletter asset failure still refreshes the manifest, but prevents commit, push, and draft creation
+  ---
+  duration_ms: 0.645541
+  ...
+# Subtest: preparation failures retain recovery hints and a combined summary before git is skipped
+ok 8 - preparation failures retain recovery hints and a combined summary before git is skipped
+  ---
+  duration_ms: 0.930362
+  ...
+# Subtest: image manifest failure prevents draft creation
+ok 9 - image manifest failure prevents draft creation
+  ---
+  duration_ms: 0.787653
+  ...
+# Subtest: branch lookup failure prevents draft creation
+ok 10 - branch lookup failure prevents draft creation
+  ---
+  duration_ms: 1.477073
+  ...
+# Subtest: git add failure prevents draft creation
+ok 11 - git add failure prevents draft creation
+  ---
+  duration_ms: 0.805556
+  ...
+# Subtest: git commit failure prevents draft creation
+ok 12 - git commit failure prevents draft creation
+  ---
+  duration_ms: 0.44903
+  ...
+# Subtest: git push failure prevents draft creation
+ok 13 - git push failure prevents draft creation
+  ---
+  duration_ms: 0.29157
+  ...
+# Subtest: git diff errors are failures, not a clean working tree
+ok 14 - git diff errors are failures, not a clean working tree
+  ---
+  duration_ms: 0.361415
+  ...
+# Subtest: a detached HEAD cannot commit, push, or create a draft
+ok 15 - a detached HEAD cannot commit, push, or create a draft
+  ---
+  duration_ms: 0.267481
+  ...
+# Subtest: draft errors explain that the article is already pushed and the same command can recover
+ok 16 - draft errors explain that the article is already pushed and the same command can recover
+  ---
+  duration_ms: 0.35177
+  ...
+# Subtest: CLI accepts the existing optional commit message and an explicit article in either order
+ok 17 - CLI accepts the existing optional commit message and an explicit article in either order
+  ---
+  duration_ms: 0.355523
+  ...
+# Subtest: CLI rejects missing paths, unsupported switches, and extra positional arguments
+ok 18 - CLI rejects missing paths, unsupported switches, and extra positional arguments
+  ---
+  duration_ms: 0.309193
+  ...
+# (node:80277) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: local newsletter assets resolve to encoded deployment URLs and keep query strings and fragments
+ok 19 - local newsletter assets resolve to encoded deployment URLs and keep query strings and fragments
+  ---
+  duration_ms: 29.934895
+  ...
+# Subtest: asset manifests retain older code images and deployment copies preserve every byte
+ok 20 - asset manifests retain older code images and deployment copies preserve every byte
+  ---
+  duration_ms: 25.4313
+  ...
+# Subtest: root-relative and absolute blog asset URLs are recorded at their article paths for deployment
+ok 21 - root-relative and absolute blog asset URLs are recorded at their article paths for deployment
+  ---
+  duration_ms: 17.148044
+  ...
+# Subtest: asset resolution rejects traversal, missing files, and directories
+ok 22 - asset resolution rejects traversal, missing files, and directories
+  ---
+  duration_ms: 6.664704
+  ...
+# Subtest: deployment fails for missing or escaping manifest entries
+ok 23 - deployment fails for missing or escaping manifest entries
+  ---
+  duration_ms: 9.028064
+  ...
+# Subtest: article selection uses the newest date, supports explicit overrides, and rejects an ambiguous latest date
+ok 24 - article selection uses the newest date, supports explicit overrides, and rejects an ambiguous latest date
+  ---
+  duration_ms: 22.78217
+  ...
+# Subtest: article selection reports when no dated article exists
+ok 25 - article selection reports when no dated article exists
+  ---
+  duration_ms: 6.243045
+  ...
+# Subtest: prepareNewsletter renders a complete draft and deploys all local and generated images without network access
+ok 26 - prepareNewsletter renders a complete draft and deploys all local and generated images without network access
+  ---
+  duration_ms: 6331.40297
+  ...
+# Bluesky screenshot unavailable; rendering post image instead
+# Subtest: a failed Bluesky screenshot produces a blog-hosted post image included in deployment
+ok 27 - a failed Bluesky screenshot produces a blog-hosted post image included in deployment
+  ---
+  duration_ms: 101.559146
+  ...
+# (node:80278) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: Bluesky card retains escaped text, author attribution, photographs, and quotes with link cards
+ok 28 - Bluesky card retains escaped text, author attribution, photographs, and quotes with link cards
+  ---
+  duration_ms: 2.752394
+  ...
+# Subtest: Bluesky videos use their actual thumbnail and explain that clicking plays the video
+ok 29 - Bluesky videos use their actual thumbnail and explain that clicking plays the video
+  ---
+  duration_ms: 0.441085
+  ...
+# Subtest: unsupported and unavailable embed content fails rather than disappearing from the screenshot
+ok 30 - unsupported and unavailable embed content fails rather than disappearing from the screenshot
+  ---
+  duration_ms: 1.086437
+  ...
+# Subtest: Bluesky fallback fetches public post media, produces a reusable blog-hosted 2x PNG
+ok 31 - Bluesky fallback fetches public post media, produces a reusable blog-hosted 2x PNG
+  ---
+  duration_ms: 287.027535
+  ...
+# Subtest: unavailable Bluesky posts and failed media downloads fail explicitly
+ok 32 - unavailable Bluesky posts and failed media downloads fail explicitly
+  ---
+  duration_ms: 3.157185
+  ...
+# (node:80279) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: MDX: removes an opening greeting, comma, and whitespace and capitalizes the first word
+ok 33 - MDX: removes an opening greeting, comma, and whitespace and capitalizes the first word
+  ---
+  duration_ms: 32.076238
+  ...
+# Subtest: MDX: preserves formatting on the first word after the greeting
+ok 34 - MDX: preserves formatting on the first word after the greeting
+  ---
+  duration_ms: 3.600504
+  ...
+# Subtest: MDX: uses name fallbacks everywhere else without stripping later greetings
+ok 35 - MDX: uses name fallbacks everywhere else without stripping later greetings
+  ---
+  duration_ms: 3.408697
+  ...
+# Subtest: MDX: removes sparkjoy snippets, including their otherwise empty paragraphs
+ok 36 - MDX: removes sparkjoy snippets, including their otherwise empty paragraphs
+  ---
+  duration_ms: 1.376878
+  ...
+# Subtest: MDX: removes sharing PS paragraphs with emphasis, links, or wrapped lines
+ok 37 - MDX: removes sharing PS paragraphs with emphasis, links, or wrapped lines
+  ---
+  duration_ms: 2.146315
+  ...
+# Subtest: MDX: preserves other postscripts and prose discussing the sharing PS
+ok 38 - MDX: preserves other postscripts and prose discussing the sharing PS
+  ---
+  duration_ms: 0.882224
+  ...
+# Subtest: MDX: leaves inline, fenced, and HTML code examples untouched
+ok 39 - MDX: leaves inline, fenced, and HTML code examples untouched
+  ---
+  duration_ms: 3.302367
+  ...
+# Subtest: MDX: leaves unrelated bracket syntax and incomplete snippets alone
+ok 40 - MDX: leaves unrelated bracket syntax and incomplete snippets alone
+  ---
+  duration_ms: 0.567176
+  ...
+# Subtest: RSS: removes an opening greeting, comma, and whitespace and capitalizes the first word
+ok 41 - RSS: removes an opening greeting, comma, and whitespace and capitalizes the first word
+  ---
+  duration_ms: 24.316186
+  ...
+# Subtest: RSS: preserves formatting on the first word after the greeting
+ok 42 - RSS: preserves formatting on the first word after the greeting
+  ---
+  duration_ms: 4.800656
+  ...
+# Subtest: RSS: uses name fallbacks everywhere else without stripping later greetings
+ok 43 - RSS: uses name fallbacks everywhere else without stripping later greetings
+  ---
+  duration_ms: 4.250617
+  ...
+# Subtest: RSS: removes sparkjoy snippets, including their otherwise empty paragraphs
+ok 44 - RSS: removes sparkjoy snippets, including their otherwise empty paragraphs
+  ---
+  duration_ms: 1.528666
+  ...
+# Subtest: RSS: removes sharing PS paragraphs with emphasis, links, or wrapped lines
+ok 45 - RSS: removes sharing PS paragraphs with emphasis, links, or wrapped lines
+  ---
+  duration_ms: 3.306927
+  ...
+# Subtest: RSS: preserves other postscripts and prose discussing the sharing PS
+ok 46 - RSS: preserves other postscripts and prose discussing the sharing PS
+  ---
+  duration_ms: 1.071398
+  ...
+# Subtest: RSS: leaves inline, fenced, and HTML code examples untouched
+ok 47 - RSS: leaves inline, fenced, and HTML code examples untouched
+  ---
+  duration_ms: 4.739399
+  ...
+# Subtest: RSS: leaves unrelated bracket syntax and incomplete snippets alone
+ok 48 - RSS: leaves unrelated bracket syntax and incomplete snippets alone
+  ---
+  duration_ms: 0.589844
+  ...
+# Subtest: MDX: ignores frontmatter and imports when finding the article opening
+ok 49 - MDX: ignores frontmatter and imports when finding the article opening
+  ---
+  duration_ms: 3.382091
+  ...
+# Subtest: MDX: cleans existing articles while keeping the article explaining the syntax intact
+ok 50 - MDX: cleans existing articles while keeping the article explaining the syntax intact
+  ---
+  duration_ms: 24.904314
+  ...
+# (node:80280) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: code images use blog syntax colors, deploy-ready URLs, and reusable 2x PNGs
+ok 51 - code images use blog syntax colors, deploy-ready URLs, and reusable 2x PNGs
+  ---
+  duration_ms: 6292.182356
+  ...
+# Subtest: unknown languages remain legible and long unbroken lines expand the image height
+ok 52 - unknown languages remain legible and long unbroken lines expand the image height
+  ---
+  duration_ms: 128.020007
+  ...
+# Subtest: installed Unicode subsets draw Latin extensions, Greek, and Cyrillic instead of missing-glyph boxes
+ok 53 - installed Unicode subsets draw Latin extensions, Greek, and Cyrillic instead of missing-glyph boxes
+  ---
+  duration_ms: 79.268361
+  ...
+# Subtest: emoji use Takumi image assets and CJK uses a downloaded font subset, with no network in tests
+ok 54 - emoji use Takumi image assets and CJK uses a downloaded font subset, with no network in tests
+  ---
+  duration_ms: 100.939677
+  ...
+# Subtest: failed glyph downloads fail clearly and do not cache an incomplete code image
+ok 55 - failed glyph downloads fail clearly and do not cache an incomplete code image
+  ---
+  duration_ms: 10.20607
+  ...
+# (node:80281) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: creates a private unscheduled broadcast with template 29838, article subject, and rendered HTML
+ok 56 - creates a private unscheduled broadcast with template 29838, article subject, and rendered HTML
+  ---
+  duration_ms: 36.787082
+  ...
+# Subtest: uses a configured email template while retaining draft-only fields
+ok 57 - uses a configured email template while retaining draft-only fields
+  ---
+  duration_ms: 1.212992
+  ...
+# Subtest: retry preserves an existing draft broadcast, even after manual edits
+ok 58 - retry preserves an existing draft broadcast, even after manual edits
+  ---
+  duration_ms: 0.646687
+  ...
+# Subtest: retry preserves an existing scheduled broadcast, even after manual edits
+ok 59 - retry preserves an existing scheduled broadcast, even after manual edits
+  ---
+  duration_ms: 0.488766
+  ...
+# Subtest: retry preserves an existing sending broadcast, even after manual edits
+ok 60 - retry preserves an existing sending broadcast, even after manual edits
+  ---
+  duration_ms: 0.658069
+  ...
+# Subtest: retry preserves an existing completed broadcast, even after manual edits
+ok 61 - retry preserves an existing completed broadcast, even after manual edits
+  ---
+  duration_ms: 0.640362
+  ...
+# Subtest: retry preserves an existing aborted broadcast, even after manual edits
+ok 62 - retry preserves an existing aborted broadcast, even after manual edits
+  ---
+  duration_ms: 1.943874
+  ...
+# Subtest: looks through every page and normalizes the article URL before deduplicating
+ok 63 - looks through every page and normalizes the article URL before deduplicating
+  ---
+  duration_ms: 1.406662
+  ...
+# Subtest: fails before API access for missing credentials, empty content, or invalid template IDs
+ok 64 - fails before API access for missing credentials, empty content, or invalid template IDs
+  ---
+  duration_ms: 1.529524
+  ...
+# Subtest: listing errors prevent creation and do not reveal response or request secrets
+ok 65 - listing errors prevent creation and do not reveal response or request secrets
+  ---
+  duration_ms: 1.019062
+  ...
+# Subtest: malformed lists and pagination fail instead of risking duplicate creation
+ok 66 - malformed lists and pagination fail instead of risking duplicate creation
+  ---
+  duration_ms: 2.374212
+  ...
+# Subtest: never retries an ambiguous POST; the next run finds the newly created draft
+ok 67 - never retries an ambiguous POST; the next run finds the newly created draft
+  ---
+  duration_ms: 1.532159
+  ...
+# Subtest: reports invalid JSON and missing broadcast IDs as failures
+ok 68 - reports invalid JSON and missing broadcast IDs as failures
+  ---
+  duration_ms: 1.48081
+  ...
+# (node:80282) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Bluesky screenshot unavailable; rendering post image instead
+# Subtest: newsletter renders Markdown, GFM tables, and absolute links
+ok 69 - newsletter renders Markdown, GFM tables, and absolute links
+  ---
+  duration_ms: 22.856769
+  ...
+# Subtest: newsletter personalization and SparkJoy are executable Liquid and HTML
+ok 70 - newsletter personalization and SparkJoy are executable Liquid and HTML
+  ---
+  duration_ms: 5.910874
+  ...
+# Subtest: newsletter leaves personalization examples in code unchanged
+ok 71 - newsletter leaves personalization examples in code unchanged
+  ---
+  duration_ms: 3.012394
+  ...
+# Subtest: local images, references, raw HTML images and file links use staged asset URLs
+ok 72 - local images, references, raw HTML images and file links use staged asset URLs
+  ---
+  duration_ms: 5.810725
+  ...
+# Subtest: ordinary Markdown, reference, and raw HTML images link to the article
+ok 73 - ordinary Markdown, reference, and raw HTML images link to the article
+  ---
+  duration_ms: 3.231449
+  ...
+# Subtest: authored Markdown, reference, and raw ancestor links keep their image destinations
+ok 74 - authored Markdown, reference, and raw ancestor links keep their image destinations
+  ---
+  duration_ms: 12.973018
+  ...
+# Subtest: a raw HTML anchor spanning Markdown paragraphs does not affect later unlinked images
+ok 75 - a raw HTML anchor spanning Markdown paragraphs does not affect later unlinked images
+  ---
+  duration_ms: 2.712619
+  ...
+# Subtest: explicitly linked YouTube, Twitter, and Bluesky images preserve the authored link without nesting
+ok 76 - explicitly linked YouTube, Twitter, and Bluesky images preserve the authored link without nesting
+  ---
+  duration_ms: 10.882787
+  ...
+# Subtest: unlinked YouTube, Twitter, and Bluesky embed variants link to their original source
+ok 77 - unlinked YouTube, Twitter, and Bluesky embed variants link to their original source
+  ---
+  duration_ms: 12.987981
+  ...
+# Subtest: Giphy images preserve their existing source destination and title
+ok 78 - Giphy images preserve their existing source destination and title
+  ---
+  duration_ms: 1.980662
+  ...
+# Subtest: YouTube embeds use the same real thumbnail as the blog without calling the screenshot service
+ok 79 - YouTube embeds use the same real thumbnail as the blog without calling the screenshot service
+  ---
+  duration_ms: 3.68929
+  ...
+# Subtest: named social links stay links; bare posts and image embeds resolve screenshot JSON
+ok 80 - named social links stay links; bare posts and image embeds resolve screenshot JSON
+  ---
+  duration_ms: 3.884802
+  ...
+# Subtest: a failed social screenshot stops draft rendering instead of embedding JSON or a broken image
+ok 81 - a failed social screenshot stops draft rendering instead of embedding JSON or a broken image
+  ---
+  duration_ms: 3.455274
+  ...
+# Subtest: Bluesky falls back to a blog-hosted post image only when its screenshot fails
+ok 82 - Bluesky falls back to a blog-hosted post image only when its screenshot fails
+  ---
+  duration_ms: 2.727886
+  ...
+# Subtest: Twitter screenshot errors never invoke the Bluesky renderer
+ok 83 - Twitter screenshot errors never invoke the Bluesky renderer
+  ---
+  duration_ms: 3.122479
+  ...
+# Subtest: fenced code uses generated images, scaled for email, with literal code as alt text
+ok 84 - fenced code uses generated images, scaled for email, with literal code as alt text
+  ---
+  duration_ms: 4.577768
+  ...
+# Subtest: missing code renderer is an actionable error
+ok 85 - missing code renderer is an actionable error
+  ---
+  duration_ms: 1.544965
+  ...
+# Subtest: raw HTML code blocks decode entities and use the same image renderer as fenced code
+ok 86 - raw HTML code blocks decode entities and use the same image renderer as fenced code
+  ---
+  duration_ms: 3.479472
+  ...
+# Subtest: raw inline code stays inline without requesting an image
+ok 87 - raw inline code stays inline without requesting an image
+  ---
+  duration_ms: 1.643742
+  ...
+# Subtest: an authored link around raw HTML code is preserved when code becomes an image
+ok 88 - an authored link around raw HTML code is preserved when code becomes an image
+  ---
+  duration_ms: 1.516192
+  ...
+# Subtest: MDX comments disappear outside code even with Markdown formatting and paragraph breaks
+ok 89 - MDX comments disappear outside code even with Markdown formatting and paragraph breaks
+  ---
+  duration_ms: 3.989959
+  ...
+# Subtest: MDX comment examples survive inside inline, fenced, and HTML code
+ok 90 - MDX comment examples survive inside inline, fenced, and HTML code
+  ---
+  duration_ms: 5.715609
+  ...
+# Subtest: an existing article keeps personalization and working feedback links
+ok 91 - an existing article keeps personalization and working feedback links
+  ---
+  duration_ms: 54.715208
+  ...
+1..91
+# tests 91
+# suites 0
+# pass 91
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 7154.366532

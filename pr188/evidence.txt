@@ -1,0 +1,7 @@
+PASS: All six images are linked exactly once.
+PASS: Ordinary article image and code link to the article.
+PASS: Explicit authored image link remains unchanged.
+PASS: YouTube, Twitter, and Bluesky images link to their original sources.
+PASS: No internal data-newsletter-href marker leaks into output.
+No remote API requests or writes were made while generating this evidence.
+The screenshot is an annotated preview shell, not the Kit UI.

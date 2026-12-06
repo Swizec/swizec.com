@@ -1,0 +1,8 @@
+{
+  "articles": 100,
+  "images": 164,
+  "allImagesLinked": true,
+  "allImageSourcesAbsolute": true,
+  "socialAndCodeGeneration": "mocked; actual article Markdown rendered",
+  "noDraftsCreated": true
+}

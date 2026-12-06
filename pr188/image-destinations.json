@@ -1,0 +1,46 @@
+{
+  "articleUrl": "https://swizec.com/blog/hillclimbing-your-prompts/",
+  "verified": true,
+  "images": [
+    {
+      "alt": "A function climbing a hill",
+      "src": "https://swizec.com/blog/hillclimbing-your-prompts/img/Your-function-climbs-a-hill-579a8h.png",
+      "href": "https://swizec.com/blog/hillclimbing-your-prompts/",
+      "anchorDepth": 1
+    },
+    {
+      "alt": "An intentionally linked image",
+      "src": "https://swizec.com/blog/hillclimbing-your-prompts/img/Your-function-climbs-a-hill-579a8h.png",
+      "href": "https://swizec.com/blog/quick-tips-for-distributed-event-based-systems/",
+      "anchorDepth": 1
+    },
+    {
+      "alt": "Watch on YouTube",
+      "src": "https://i.ytimg.com/vi/YVyjST8jhbA/hqdefault.jpg",
+      "href": "https://www.youtube.com/watch?v=YVyjST8jhbA",
+      "anchorDepth": 1
+    },
+    {
+      "alt": "View post on Twitter",
+      "src": "https://screenshots.example/twitter.png",
+      "href": "https://twitter.com/Swizec/status/123456789",
+      "anchorDepth": 1
+    },
+    {
+      "alt": "View post on Bluesky",
+      "src": "https://screenshots.example/bluesky.png",
+      "href": "https://bsky.app/profile/swizec.com/post/3lbf123456",
+      "anchorDepth": 1
+    },
+    {
+      "alt": "const greeting = \"Hello 👋 🚀 日本語\";\nconst european = \"Živjo κόσμε Привет\";",
+      "src": "https://swizec.com/blog/hillclimbing-your-prompts/img/newsletter/code-137acc179d7121bc09466c1e.png",
+      "href": "https://swizec.com/blog/hillclimbing-your-prompts/",
+      "anchorDepth": 1
+    }
+  ],
+  "mocks": {
+    "socialCapture": "Injected JSON callback for Twitter and Bluesky; no Lambda requests",
+    "code": "Injected callback reuses an existing real Takumi Unicode PNG"
+  }
+}
