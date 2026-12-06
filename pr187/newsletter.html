@@ -1,0 +1,9 @@
+<p>{% if subscriber.first_name != blank %}{{ subscriber.first_name | truncatewords: 1, "" | capitalize }}{% else %}Friend{% endif %}, <strong>one command</strong> prepares the article and a ready-to-edit newsletter draft.</p>
+<h2>Article image, hosted on swizec.com</h2>
+<p><img src="https://swizec.com/page-assets/blog/hillclimbing-your-prompts/img/Your-function-climbs-a-hill-579a8h.png" alt="A function climbing a hill" style="max-width:100%;height:auto;display:block;border:0;" /></p>
+<h2>The actual YouTube thumbnail</h2>
+<p><a href="https://www.youtube.com/watch?v=YVyjST8jhbA"><img src="https://i.ytimg.com/vi/YVyjST8jhbA/hqdefault.jpg" alt="Watch on YouTube" width="480" height="360" style="max-width:100%;height:auto;display:block;border:0;" /></a></p>
+<h2>Blog code styling, rendered as an image</h2>
+<a href="https://swizec.com/blog/hillclimbing-your-prompts/"><img src="https://swizec.com/page-assets/blog/hillclimbing-your-prompts/img/newsletter/code-137acc179d7121bc09466c1e.png" alt="const greeting = &quot;Hello 👋 🚀 日本語&quot;;
+const european = &quot;Živjo κόσμε Привет&quot;;" width="600" height="131" style="max-width:100%;height:auto;display:block;border:0;" /></a>
+<p><span style="display:block;text-align:center;margin:24px 0;"><span style="display:block;font-size:22px;font-weight:bold;">Did you enjoy this email?</span><a href="https://swizec.com/blog/hillclimbing-your-prompts/?vote=thumbsdown&amp;email={{ subscriber.email_address | url_encode }}#feedback" aria-label="No, I did not enjoy this email" style="display:inline-block;padding:12px 20px;font-size:36px;line-height:48px;text-decoration:none;">👎</a><a href="https://swizec.com/blog/hillclimbing-your-prompts/?vote=thumbsup&amp;email={{ subscriber.email_address | url_encode }}#feedback" aria-label="Yes, I enjoyed this email" style="display:inline-block;padding:12px 20px;font-size:36px;line-height:48px;text-decoration:none;">👍</a></span></p>

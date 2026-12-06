@@ -1,0 +1,130 @@
+
+> swizec.com@ test:markdown <repo>
+> node --experimental-strip-types --test tests/newsletter-cleanup.test.mjs tests/markdown-tables.test.mjs
+
+(node:61243) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+TAP version 13
+# (node:61244) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: renders the hillclimbing article as a table with aligned numbers and bold results
+ok 1 - renders the hillclimbing article as a table with aligned numbers and bold results
+  ---
+  duration_ms: 25.451579
+  ...
+# Subtest: keeps inline formatting and escaped pipes inside table cells
+ok 2 - keeps inline formatting and escaped pipes inside table cells
+  ---
+  duration_ms: 1.79289
+  ...
+# Subtest: leaves pipe syntax in code and non-table prose alone
+ok 3 - leaves pipe syntax in code and non-table prose alone
+  ---
+  duration_ms: 1.291788
+  ...
+# Subtest: RSS renders tables with the same formatting and alignment as article pages
+ok 4 - RSS renders tables with the same formatting and alignment as article pages
+  ---
+  duration_ms: 86.33012
+  ...
+# (node:61245) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: MDX: removes an opening greeting, comma, and whitespace and capitalizes the first word
+ok 5 - MDX: removes an opening greeting, comma, and whitespace and capitalizes the first word
+  ---
+  duration_ms: 33.948894
+  ...
+# Subtest: MDX: preserves formatting on the first word after the greeting
+ok 6 - MDX: preserves formatting on the first word after the greeting
+  ---
+  duration_ms: 7.39714
+  ...
+# Subtest: MDX: uses name fallbacks everywhere else without stripping later greetings
+ok 7 - MDX: uses name fallbacks everywhere else without stripping later greetings
+  ---
+  duration_ms: 5.482964
+  ...
+# Subtest: MDX: removes sparkjoy snippets, including their otherwise empty paragraphs
+ok 8 - MDX: removes sparkjoy snippets, including their otherwise empty paragraphs
+  ---
+  duration_ms: 2.044666
+  ...
+# Subtest: MDX: removes sharing PS paragraphs with emphasis, links, or wrapped lines
+ok 9 - MDX: removes sharing PS paragraphs with emphasis, links, or wrapped lines
+  ---
+  duration_ms: 3.411367
+  ...
+# Subtest: MDX: preserves other postscripts and prose discussing the sharing PS
+ok 10 - MDX: preserves other postscripts and prose discussing the sharing PS
+  ---
+  duration_ms: 1.23409
+  ...
+# Subtest: MDX: leaves inline, fenced, and HTML code examples untouched
+ok 11 - MDX: leaves inline, fenced, and HTML code examples untouched
+  ---
+  duration_ms: 4.190324
+  ...
+# Subtest: MDX: leaves unrelated bracket syntax and incomplete snippets alone
+ok 12 - MDX: leaves unrelated bracket syntax and incomplete snippets alone
+  ---
+  duration_ms: 0.863419
+  ...
+# Subtest: RSS: removes an opening greeting, comma, and whitespace and capitalizes the first word
+ok 13 - RSS: removes an opening greeting, comma, and whitespace and capitalizes the first word
+  ---
+  duration_ms: 34.60318
+  ...
+# Subtest: RSS: preserves formatting on the first word after the greeting
+ok 14 - RSS: preserves formatting on the first word after the greeting
+  ---
+  duration_ms: 13.008381
+  ...
+# Subtest: RSS: uses name fallbacks everywhere else without stripping later greetings
+ok 15 - RSS: uses name fallbacks everywhere else without stripping later greetings
+  ---
+  duration_ms: 6.350839
+  ...
+# Subtest: RSS: removes sparkjoy snippets, including their otherwise empty paragraphs
+ok 16 - RSS: removes sparkjoy snippets, including their otherwise empty paragraphs
+  ---
+  duration_ms: 2.064269
+  ...
+# Subtest: RSS: removes sharing PS paragraphs with emphasis, links, or wrapped lines
+ok 17 - RSS: removes sharing PS paragraphs with emphasis, links, or wrapped lines
+  ---
+  duration_ms: 5.015695
+  ...
+# Subtest: RSS: preserves other postscripts and prose discussing the sharing PS
+ok 18 - RSS: preserves other postscripts and prose discussing the sharing PS
+  ---
+  duration_ms: 1.62598
+  ...
+# Subtest: RSS: leaves inline, fenced, and HTML code examples untouched
+ok 19 - RSS: leaves inline, fenced, and HTML code examples untouched
+  ---
+  duration_ms: 6.869001
+  ...
+# Subtest: RSS: leaves unrelated bracket syntax and incomplete snippets alone
+ok 20 - RSS: leaves unrelated bracket syntax and incomplete snippets alone
+  ---
+  duration_ms: 0.671945
+  ...
+# Subtest: MDX: ignores frontmatter and imports when finding the article opening
+ok 21 - MDX: ignores frontmatter and imports when finding the article opening
+  ---
+  duration_ms: 1.221437
+  ...
+# Subtest: MDX: cleans existing articles while keeping the article explaining the syntax intact
+ok 22 - MDX: cleans existing articles while keeping the article explaining the syntax intact
+  ---
+  duration_ms: 32.400138
+  ...
+1..22
+# tests 22
+# suites 0
+# pass 22
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1321.50703

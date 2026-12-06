@@ -1,0 +1,15 @@
+{
+  "source_url": "https://bsky.app/profile/swizec.com/post/3lefgfbzxbs2x",
+  "referenced_by": "pages/blog/coaching-ai-to-write-your-code/index.mdx:11",
+  "blog_url": "https://swizec.com/blog/coaching-ai-to-write-your-code/",
+  "image_path": "bluesky.png",
+  "caption": "Real engineering-related Bluesky post from “Coaching AI to write your code”: Takumi fallback preserves author avatars, nested quoted posts, emoji, complete available text, and timestamps.",
+  "rendered_dimensions": {
+    "width": 1200,
+    "height": 1428,
+    "display_width": 600,
+    "display_height": 714
+  },
+  "validation": "Generated from live read-only public Bluesky API responses with the production renderBlueskyImage function and visually inspected. No production Kit write or email send.",
+  "source_commit": "507fc64ddc94b04f5b05f42f2a6ed7d80f4f8d5f"
+}

@@ -1,0 +1,3 @@
+PASS: Both SparkJoy anchors target the article with vote, subscriber email Liquid, and #feedback.
+PASS: YouTube uses its actual hqdefault thumbnail.
+PASS: Generated newsletter retains subscriber Liquid and contains no raw SparkJoy marker.

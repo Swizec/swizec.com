@@ -1,0 +1,11 @@
+Production build output excerpt (pnpm build, exit 0)
+
+> swizec.com@ build <repo>
+> vite build && node scripts/copy-hero-images.mjs && node scripts/copy-newsletter-assets.mjs && node scripts/copy-wp-content.mjs && node scripts/patch-vercel-images.mjs
+✓ built 10 routes for all three environments (rsc, ssr, client) in 166.09s
+Σ Total size: 58.8 MB (13.2 MB gzip)
+  hero images → .vercel/output/static/page-assets/ : 130 resized, 253 copied, 0 missing (33.1 MB)
+  newsletter assets → /page-assets/ : 0 copied
+  wp-content → .vercel/output/static/wp-content : 1092 copied (390 MB), 6 referenced files missing from static/
+  pdfs → .vercel/output/static/pdfs : 15 copied (61 MB)
+  images config (sizes: 320, 640, 960, 1280, 1600) → .vercel/output/config.json

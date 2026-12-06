@@ -1,0 +1,59 @@
+(node:56561) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+TAP version 13
+# (node:56564) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: only trusts platform headers in deployed environments
+ok 1 - only trusts platform headers in deployed environments
+  ---
+  duration_ms: 1796.274371
+  ...
+# Subtest: normalizes mapped IPv4 and IPv6 /64s without storing raw IPs
+ok 2 - normalizes mapped IPv4 and IPv6 /64s without storing raw IPs
+  ---
+  duration_ms: 57.665523
+  ...
+# Subtest: development cannot mint new buckets through arbitrary headers
+ok 3 - development cannot mint new buckets through arbitrary headers
+  ---
+  duration_ms: 51.103474
+  ...
+# Subtest: allows ten votes, then rejects repeats without extending the window
+ok 4 - allows ten votes, then rejects repeats without extending the window
+  ---
+  duration_ms: 432.552689
+  ...
+# Subtest: a concurrent burst across independent connections cannot exceed the quota
+ok 5 - a concurrent burst across independent connections cannot exceed the quota
+  ---
+  duration_ms: 149.57625
+  ...
+# Subtest: feedback has its own five-submission quota, separate from votes and other readers
+ok 6 - feedback has its own five-submission quota, separate from votes and other readers
+  ---
+  duration_ms: 502.104082
+  ...
+# Subtest: an expired window resets once even when requests arrive together
+ok 7 - an expired window resets once even when requests arrive together
+  ---
+  duration_ms: 165.272183
+  ...
+# Subtest: cleanup is bounded and preserves active buckets
+ok 8 - cleanup is bounded and preserves active buckets
+  ---
+  duration_ms: 184.386318
+  ...
+# Subtest: database failures and malformed results fail closed
+ok 9 - database failures and malformed results fail closed
+  ---
+  duration_ms: 30.710436
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3964.459645
