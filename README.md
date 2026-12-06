@@ -29,7 +29,9 @@ email template **29838**, or `CONVERTKIT_EMAIL_TEMPLATE_ID` when set. Drafts are
 private and unscheduled; review and send them in Kit.
 
 The newsletter keeps `[name|Friend]` personalization and renders `[sparkjoy|slug]`
-as clickable feedback links with subscriber attribution. YouTube embeds use
+as clickable feedback links with subscriber attribution. Images link to the
+article unless they already have a link; Twitter, YouTube, and Bluesky embeds
+link to their source posts or videos. YouTube embeds use
 YouTube's thumbnail; social embeds try techletter.app's screenshot Lambda.
 That Lambda currently lacks Bluesky support, so Bluesky falls back to a
 blog-hosted Takumi image of the public post, including attached media.

@@ -1,10 +1,30 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFile } from 'node:fs/promises';
+import { htmlToHast } from 'satteri';
 import { renderNewsletter, SCREENSHOT_ENDPOINT } from '../scripts/newsletter/render.mjs';
 
 const articleUrl = 'https://swizec.com/blog/test-article/';
 const render = (markdown, options = {}) => renderNewsletter({ markdown, articleUrl, ...options });
+
+function inspectImages(html) {
+  const images = [];
+  const links = [];
+  function visit(node, ancestors = []) {
+    if (node.tagName === 'a') {
+      assert.equal(ancestors.length, 0, 'image links must not nest anchors');
+      links.push(node.properties.href);
+      ancestors = [...ancestors, node.properties.href];
+    }
+    if (node.tagName === 'img') {
+      images.push({ ...node.properties, href: ancestors.at(-1) });
+    }
+    node.children?.forEach((child) => visit(child, ancestors));
+  }
+  visit(htmlToHast(html, { fragment: true }));
+  assert.doesNotMatch(html, /data-newsletter-href|dataNewsletterHref/, 'temporary link metadata must not reach Kit');
+  return { images, links };
+}
 
 test('newsletter renders Markdown, GFM tables, and absolute links', async () => {
   const html = await render('# Hello\n\nA **bold** [link](/blog/other/) with `inline code`.\n\n| A | B |\n| - | - |\n| 1 | 2 |');
@@ -46,6 +66,88 @@ test('local images, references, raw HTML images and file links use staged asset 
   assert.match(html, /alt="An image"/);
   assert.match(html, /max-width:100%/);
   assert.doesNotMatch(html, /(?:src|href)="\.\//);
+});
+
+test('ordinary Markdown, reference, and raw HTML images link to the article', async () => {
+  const html = await render('![Markdown](./img/markdown.png)\n\n![Reference][photo]\n\n[photo]: ./img/reference.png\n\n<img src="./img/raw.png" alt="Raw" />\n\n<figure><img src="https://images.example/external.png" alt="External" /></figure>');
+  const { images, links } = inspectImages(html);
+  assert.deepEqual(images.map(({ alt, href }) => ({ alt, href })), [
+    { alt: 'Markdown', href: articleUrl },
+    { alt: 'Reference', href: articleUrl },
+    { alt: 'Raw', href: articleUrl },
+    { alt: 'External', href: articleUrl },
+  ]);
+  assert.deepEqual(links, [articleUrl, articleUrl, articleUrl, articleUrl]);
+  assert.equal(images[0].src, `${articleUrl}img/markdown.png`);
+  assert.equal(images[3].src, 'https://images.example/external.png');
+});
+
+test('authored Markdown, reference, and raw ancestor links keep their image destinations', async () => {
+  const destination = 'https://example.com/original?from=article&view=full';
+  const escaped = destination.replaceAll('&', '&amp;');
+  for (const markdown of [
+    `[![Photo](./img/photo.png)](${destination})`,
+    `[![Photo][photo]][destination]\n\n[photo]: ./img/photo.png\n[destination]: ${destination}`,
+    `<a href="${escaped}"><img src="./img/photo.png" alt="Photo" /></a>`,
+    `<a href="${escaped}"><strong><img src="./img/photo.png" alt="Photo" /></strong></a>`,
+    `<a href="${escaped}">![Photo](./img/photo.png)</a>`,
+    `<a href="${escaped}">\n\n![Photo](./img/photo.png)\n\n</a>`,
+  ]) {
+    const { images, links } = inspectImages(await render(markdown));
+    assert.equal(images.length, 1, markdown);
+    assert.equal(images[0].href, destination, markdown);
+    assert.deepEqual(links, [destination], 'an authored image link must not gain an empty or nested anchor');
+  }
+});
+
+test('a raw HTML anchor spanning Markdown paragraphs does not affect later unlinked images', async () => {
+  const destination = 'https://example.com/original';
+  const html = await render(`<a href="${destination}">\n\n![Inside](./img/inside.png)\n\n</a>\n\n![Outside](./img/outside.png)`);
+  const { images, links } = inspectImages(html);
+  assert.deepEqual(images.map(({ alt, href }) => ({ alt, href })), [
+    { alt: 'Inside', href: destination },
+    { alt: 'Outside', href: articleUrl },
+  ]);
+  assert.deepEqual(links, [destination, articleUrl]);
+});
+
+test('explicitly linked YouTube, Twitter, and Bluesky images preserve the authored link without nesting', async () => {
+  const destination = 'https://example.com/watch-or-read';
+  for (const source of ['https://youtu.be/abc123?t=12', 'https://x.com/swizec/status/123', 'https://bsky.app/profile/swizec.com/post/abc']) {
+    for (const markdown of [`[![Embedded post](${source})](${destination})`, `<a href="${destination}">\n\n![Embedded post](${source})\n\n</a>`]) {
+      const html = await render(markdown, {
+        fetchImpl: async () => ({ ok: true, json: async () => ({ status: 'success', url: 'https://screenshots.example/post.png' }) }),
+      });
+      const { images, links } = inspectImages(html);
+      assert.equal(images.length, 1);
+      assert.equal(images[0].href, destination, markdown);
+      assert.deepEqual(links, [destination], 'source links must not replace or nest inside authored links');
+    }
+  }
+});
+
+test('unlinked YouTube, Twitter, and Bluesky embed variants link to their original source', async () => {
+  for (const source of ['https://youtu.be/abc123?t=12', 'https://x.com/swizec/status/123?s=20', 'https://bsky.app/profile/swizec.com/post/abc']) {
+    for (const markdown of [source, `![](${source})`, `<${source}>`, `[${source}](${source})`]) {
+      const html = await render(markdown, {
+        fetchImpl: async () => ({ ok: true, json: async () => ({ status: 'success', url: 'https://screenshots.example/post.png' }) }),
+      });
+      const { images, links } = inspectImages(html);
+      assert.equal(images.length, 1, markdown);
+      assert.equal(images[0].href, source, markdown);
+      assert.deepEqual(links, [source]);
+    }
+  }
+});
+
+test('Giphy images preserve their existing source destination and title', async () => {
+  const html = await render('![](giphy:celebrate)', {
+    giphyApiKey: 'test-key',
+    fetchImpl: async () => ({ ok: true, json: async () => ({ data: [{ id: 'celebrate', title: 'Celebration', images: { downsized: { url: 'https://media.giphy.com/celebrate.gif' } } }] }) }),
+  });
+  const image = inspectImages(html).images[0];
+  assert.equal(image.href, 'https://giphy.com/gifs/celebrate');
+  assert.equal(image.alt, 'Celebration');
 });
 
 test('YouTube embeds use the same real thumbnail as the blog without calling the screenshot service', async () => {
@@ -119,7 +221,7 @@ test('fenced code uses generated images, scaled for email, with literal code as 
   });
   assert.deepEqual(calls, [{ code: 'const example = "<hello>";', lang: 'tsx', meta: 'title="demo"' }]);
   assert.match(html, /width="600" height="200"/);
-  assert.match(html, /alt="const example = &quot;&lt;hello&gt;&quot;;"/);
+  assert.equal(inspectImages(html).images[0].alt, 'const example = "<hello>";');
   assert.match(html, /href="https:\/\/swizec.com\/blog\/test-article\/"/);
   assert.doesNotMatch(html, /<pre>/);
 });
@@ -149,7 +251,22 @@ test('raw inline code stays inline without requesting an image', async () => {
   const html = await render('Use <code class="language-js">&lt;Widget /&gt;</code> here.', {
     renderCode: () => { throw new Error('Inline code must stay inline'); },
   });
-  assert.equal(html, '<p>Use <code class="language-js">&#x3C;Widget /></code> here.</p>');
+  const paragraph = htmlToHast(html, { fragment: true }).children[0];
+  const code = paragraph.children.find((node) => node.tagName === 'code');
+  assert.deepEqual(code.properties.className, ['language-js']);
+  assert.equal(code.children[0].value, '<Widget />');
+  assert.equal(inspectImages(html).images.length, 0);
+});
+
+test('an authored link around raw HTML code is preserved when code becomes an image', async () => {
+  const destination = 'https://example.com/source';
+  const html = await render(`<div><a href="${destination}"><pre><code class="language-js">hello();</code></pre></a></div>`, {
+    renderCode: async () => ({ src: 'https://swizec.com/blog/test-article/img/newsletter/code.png' }),
+  });
+  const { images, links } = inspectImages(html);
+  assert.equal(images.length, 1);
+  assert.equal(images[0].href, destination);
+  assert.deepEqual(links, [destination]);
 });
 
 test('MDX comments disappear outside code even with Markdown formatting and paragraph breaks', async () => {

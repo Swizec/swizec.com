@@ -3,6 +3,7 @@ import remarkParse from 'remark-parse';
 import remarkGfm from 'remark-gfm';
 import remarkRehype from 'remark-rehype';
 import rehypeStringify from 'rehype-stringify';
+import { htmlToHast } from 'satteri';
 import { youtubeEmbed } from '../../mdx-plugins/youtube.mjs';
 import { twitterEmbed } from '../../mdx-plugins/twitter.mjs';
 import { blueskyEmbed } from '../../mdx-plugins/bluesky.mjs';
@@ -22,15 +23,30 @@ function absoluteUrl(value, articleUrl) {
   return new URL(value, articleUrl).href;
 }
 
-function imageHtml({ src, width, height }, alt) {
+function imageHtml({ src, width, height }, alt, href) {
   // Keep the aspect ratio at a 600px email width, including high-DPI code.
   const displayWidth = width ? Math.min(width, 600) : undefined;
   const displayHeight = width && height ? Math.round(height * displayWidth / width) : undefined;
-  return `<img src="${escapeHtml(src)}" alt="${escapeHtml(alt)}"${displayWidth ? ` width="${displayWidth}"` : ''}${displayHeight ? ` height="${displayHeight}"` : ''} style="max-width:100%;height:auto;display:block;border:0;" />`;
+  return `<img src="${escapeHtml(src)}" alt="${escapeHtml(alt)}"${href ? ` data-newsletter-href="${escapeHtml(href)}"` : ''}${displayWidth ? ` width="${displayWidth}"` : ''}${displayHeight ? ` height="${displayHeight}"` : ''} style="max-width:100%;height:auto;display:block;border:0;" />`;
 }
 
 function linkedImage(image, href, alt) {
-  return raw(`<a href="${escapeHtml(href)}">${imageHtml(image, alt)}</a>`);
+  // Defer wrapping until authored Markdown and HTML links share one tree.
+  // This keeps source destinations without nesting anchors inside user links.
+  return raw(imageHtml(image, alt, href));
+}
+
+function linkImages(node, articleUrl, insideLink = false) {
+  const linked = insideLink || node.tagName === 'a';
+  node.children = node.children?.map((child) => {
+    linkImages(child, articleUrl, linked);
+    if (child.type !== 'element' || child.tagName !== 'img') return child;
+    const href = child.properties.dataNewsletterHref ?? articleUrl;
+    delete child.properties.dataNewsletterHref;
+    return linked ? child : {
+      type: 'element', tagName: 'a', properties: { href }, children: [child],
+    };
+  });
 }
 
 function sparkJoyHtml(articleUrl) {
@@ -220,7 +236,6 @@ export async function renderNewsletter({
     if (node.type === 'html') {
       if (/<pre\b/i.test(node.value)) {
         if (!renderCode) throw new Error('Newsletter code blocks require a Takumi image renderer');
-        const { htmlToHast } = await import('satteri');
         let value = node.value;
         for (const match of [...value.matchAll(/<pre\b[^>]*>[\s\S]*?<\/pre\s*>/gi)].reverse()) {
           const pre = firstElement(htmlToHast(match[0]), 'pre');
@@ -287,6 +302,8 @@ export async function renderNewsletter({
   const transformed = await transform(tree);
   const html = unified()
     .use(remarkRehype, { allowDangerousHtml: true })
-    .use(rehypeStringify, { allowDangerousHtml: true });
-  return html.stringify(await html.run(transformed));
+    .use(rehypeStringify, { allowDangerousHtml: true, characterReferences: { useNamedReferences: true } });
+  const rendered = htmlToHast(html.stringify(await html.run(transformed)), { fragment: true });
+  linkImages(rendered, articleUrl);
+  return html.stringify(rendered);
 }
