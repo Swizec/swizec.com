@@ -1,0 +1,26 @@
+{
+  "sourceCommit": "908e0366bf99af4496860fb319eda4f1fef6d245",
+  "fixture": "Temporary copy of a real article with an added code block; no repository article files changed",
+  "copied": 3,
+  "filesystemBeforeCatchall": true,
+  "files": [
+    {
+      "url": "https://swizec.com/blog/hillclimbing-your-prompts/img/Paste-this-article-get-AI-suggestion-396c00.jpeg",
+      "staticPath": ".vercel/output/static/blog/hillclimbing-your-prompts/img/Paste-this-article-get-AI-suggestion-396c00.jpeg",
+      "bytes": 640399,
+      "identicalBytes": true
+    },
+    {
+      "url": "https://swizec.com/blog/hillclimbing-your-prompts/img/Your-function-climbs-a-hill-579a8h.png",
+      "staticPath": ".vercel/output/static/blog/hillclimbing-your-prompts/img/Your-function-climbs-a-hill-579a8h.png",
+      "bytes": 24540,
+      "identicalBytes": true
+    },
+    {
+      "url": "https://swizec.com/blog/hillclimbing-your-prompts/img/newsletter/code-b05bd48479d95e58505177ee.png",
+      "staticPath": ".vercel/output/static/blog/hillclimbing-your-prompts/img/newsletter/code-b05bd48479d95e58505177ee.png",
+      "bytes": 5832,
+      "identicalBytes": true
+    }
+  ]
+}

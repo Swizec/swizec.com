@@ -8,14 +8,14 @@ const { renderNewsletter } = await import(pathToFileURL(path.join(root, 'scripts
 const { renderCodeImage } = await import(pathToFileURL(path.join(root, 'scripts/newsletter/code-images.mjs')));
 const markdown = await readFile(path.join(output, 'fixture.md'), 'utf8');
 const articleUrl = 'https://swizec.com/blog/hillclimbing-your-prompts/';
-const articleImage = 'https://swizec.com/page-assets/blog/hillclimbing-your-prompts/img/Your-function-climbs-a-hill-579a8h.png';
+const articleImage = 'https://swizec.com/blog/hillclimbing-your-prompts/img/Your-function-climbs-a-hill-579a8h.png';
 const assets = new Map();
 assets.set(articleImage, {file: path.join(root,'pages/blog/hillclimbing-your-prompts/img/Your-function-climbs-a-hill-579a8h.png'), type:'image/png'});
 const html = await renderNewsletter({
   markdown, articleUrl,
   resolveAsset: async (url) => { assert.equal(url,'./img/Your-function-climbs-a-hill-579a8h.png'); return articleImage; },
   renderCode: async (code) => {
-    const image = await renderCodeImage({...code, outputDir: output, publicBaseUrl:'https://swizec.com/page-assets/blog/hillclimbing-your-prompts/img/newsletter/'});
+    const image = await renderCodeImage({...code, outputDir: output, publicBaseUrl:'https://swizec.com/blog/hillclimbing-your-prompts/img/newsletter/'});
     assets.set(image.src,{file:image.path,type:'image/png'});
     return image;
   },

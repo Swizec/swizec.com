@@ -1,6 +1,8 @@
 # Newsletter publishing evidence for PR #187
 
-Implementation commit: `507fc64ddc94b04f5b05f42f2a6ed7d80f4f8d5f`.
+Current implementation commit: `908e0366bf99af4496860fb319eda4f1fef6d245`.
+
+The newsletter URLs and browser preview were refreshed for article-relative assets. The unchanged code/Bluesky rendering examples and mocked Kit trace were first captured at `507fc64`.
 
 The images and logs here were generated while validating [PR #187](https://github.com/Swizec/swizec.com/pull/187). They are review artifacts, separate from the implementation branch.
 
@@ -14,11 +16,13 @@ The images and logs here were generated while validating [PR #187](https://githu
 
 | Check | Result | Evidence |
 | --- | --- | --- |
-| Newsletter tests | 82 passed | [Full output](newsletter-tests.txt) |
+| Newsletter tests | 83 passed | [Full output](newsletter-tests.txt) |
 | Blog/RSS Markdown tests | 22 passed | [Full output](markdown-tests.txt) |
 | SparkJoy tests with temporary Postgres | 9 passed | [Full output](sparkjoy-tests.txt) |
 | Production build | Exit 0 | [Output excerpt](build-summary.txt) |
 | Kit draft fields and pipeline order | Assertions passed with mock shell and HTTP dependencies | [Captured requests and order](kit-evidence.json) |
+| Article-relative assets in production output | Original and generated PNGs copied byte-for-byte; filesystem routing precedes the catch-all | [Deployment smoke results](article-url-deploy.json) |
+| Article-relative assets in the dev server | HTTP 200 and byte-identical content for PNG/PDF, including encoded filenames | [HTTP smoke results](article-url-smoke.json) |
 | SparkJoy links and real YouTube thumbnail | Assertions passed against generated HTML | [Assertions](assertions.txt), [unsampled HTML](newsletter.html) |
 | Bluesky public post rendering | Live read-only API data rendered and visually inspected | [Metadata](bluesky-evidence.json) |
 

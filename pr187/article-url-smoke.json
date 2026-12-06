@@ -1,0 +1,21 @@
+{
+  "checks": [
+    {
+      "path": "/blog/newsletter-url-smoke-66862/img/space%20%26%20caf%C3%A9%25.png",
+      "status": 200,
+      "type": "image/png",
+      "identicalBytes": true
+    },
+    {
+      "path": "/blog/newsletter-url-smoke-66862/handout.pdf",
+      "status": 200,
+      "type": "application/pdf",
+      "identicalBytes": true
+    },
+    {
+      "path": "/blog/hillclimbing-your-prompts/img/Your-function-climbs-a-hill-579a8h.png",
+      "status": 200,
+      "identicalBytes": true
+    }
+  ]
+}
