@@ -1,0 +1,80 @@
+---
+title: "If you liked it you shoulda put a linter on it"
+description: "Our time to merge a low risk PR went from 20 hours to 57 minutes. We ship 3x more PRs per person, and we wouldn't have survived the onslaught of new code without improvements in our code review process and the guardrails (linters) that let us lean less on manual review."
+published: 2026-12-08
+categories: "Software Engineering, Scaling Fast Book, Velocity, AI"
+content_upgrade: ScalingFast
+---
+
+\[name|Friend], this week for the first time in months I thought _"huh, I'm not drowning in code review, there's time to think, what is going on"_. It was wonderful.
+
+We are shipping more code than ever. And no it's not all slop and code churn. We focus a lot on improvements that wouldn't get prioritized in the past. For example we got most customer interactions down to ~100ms from ~3s last year. Finally feels like an app you can be proud of 💪
+
+![Shipping velocity is way up](./img/Shipping-velocity-is-way-up-gij6e1.png)
+
+In August I wrote about using [custom linters as agent and human guardrails](https://swizec.com/blog/stop-burning-tokens-on-code-review), in mid-September we [added an auto-approve and merge bot](https://swizec.com/blog/we-now-auto-approve-and-merge-15p-of-prs). It's time for receipts.
+
+And \[name|dear reader] the receipts look good.
+
+_PS: you can [read and share this online](https://swizec.com/blog/if-you-liked-it-you-shoulda-put-a-linter-on-it)_
+
+## The impact of guardrails and human-out-of-the-loop
+
+The improvement I'm proud of the most is that our time to merge a low risk PR went from 20 hours to 57 minutes.
+
+![Low risk PRs merge fast](./img/Low-risk-PRs-merge-fast-gbhi2f.png)
+
+This has encouraged many team members to blast our codebase with little fixes. See something wrong on the app, fire off a patch. Little bugs get fixed with almost no overhead.
+
+You know the bugs I'm talking about, little jank that stares you in the eye with bad copy, wrong color, off-by-2pixel positioning, a modal that should be a tooltip, tooltips that fight each other, every app is full of these and they never get fixed because the overhead of making a ticket and shipping a fix feels bigger than the work itself. So you never do it.
+
+For us those bugs now look like _"@linear this sucks \<screenshot> add ticket to my sprint and delegate to cursor"_. By the time you check back the fix has been merged.
+
+https://x.com/Swizec/status/2119938295992132016
+
+The cumulative effect of these fixes, in part, is that support complaints tagged "website issue" are down 70%. Obviously more than little fixes went into that but it's nice to see that people appreciate. Our app as a whole feels more polished and pleasant to use.
+
+And yeah merged PRs per person are way up. From ~5/week early this year to ~13/week now.
+
+![Each person gets more done](./img/Each-person-gets-more-done-76293d.png)
+
+Partly the increase coincides with the release of Opus 5.4, the first model that felt delegatable _and_ fast. But we wouldn't have survived the onslaught of new code without improvements in our code review process and the guardrails (linters) that let us lean less on manual review.
+
+Despite all, we merge 20% fewer PRs than we open so the queue keeps growing. I think we can improve our guardrails and let bots merge even more.
+
+## auto-fix, auto-approve, auto-merge
+
+A big source of overhead for us are little fixes you need to make _after_ you open a pull request. Linters in CI complain about a detail you didn't notice, code moves on `main` and creates a conflict, someone merges a database migration and now you gotta repoint yours. Little things.
+
+But it slows you down. Get your code reviewed then spend half an hour playing whack-a-mole with make a fix, wait for CI, it conflicts again, so you fix, and ... we merge a lot at peak times. You're always waiting for something.
+
+So 3 weeks ago I added an auto-fix bot that sits on your pull request and fixes those annoying things for you.
+
+https://x.com/Swizec/status/2123853407085851125
+
+The bot can fix migration-version and many linter issues with no tokens burned. To fix our fancier custom lint warnings it spins up a Haiku session with a few dozen turns. This costs fractions of a cent.
+
+Haiku even works for many merge conflicts where 2 people added a new import on the same line or something! As a last resort, our bot asks Opus to fix larger merge conflicts where the intent is obvious.
+
+auto-fix has been working great. Pushed 680 fixes in 3 weeks. Can you imagine we used to do all of that "by hand" \[name|] 🫠
+
+![Auto-fix on PRs is very active](./img/Auto-fix-on-PRs-is-very-active-id43g0.png)
+
+Migrations are obviously an issue. I think those PRs get stuck in the queue because we treat all migrations as potentially risk and don't auto-merge. I'm working to fix that.
+
+## Liked the pattern? Put a linter on it
+
+We encourage everyone to add guardrails. If you liked the pattern you shoulda put a linter on it.
+
+No burnt out code janitors and code reviewers allowed! See yourself saying the same thing over and over, take a screenshot find some examples and ask Claude to write you a linter. Yes it works.
+
+I even added a linter to catch code repetition using [the Aroma paper from Facebook](https://arxiv.org/abs/1812.01158). But now our agents know to avoid this and we haven't caught any copypasta in PR.
+
+Agents follow skills and .md files so so. But they follow linters beautifully. Write some code, run the linter, iterate until everything's happy. Like an internal code review before anything gets pushed.
+
+We now have ~107 custom code linters running and we add more every day. That's 107 things you don't need to think about manually when you review a PR.
+
+Cheers,
+\~Swizec
+
+\[sparkjoy|if-you-liked-it-you-shoulda-put-a-linter-on-it]
