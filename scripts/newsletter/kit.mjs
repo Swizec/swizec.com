@@ -23,7 +23,7 @@ export async function createNewsletterDraft({
   fetchImpl = fetch,
 }) {
   if (!apiKey?.trim()) {
-    throw new Error('CONVERTKIT_APIKEY_V4 is not set. Add the Kit v4 API key to .env.local and rerun pnpm article.');
+    throw new Error('CONVERTKIT_APIKEY_V4 is not set. Add the Kit v4 API key to .env.local and rerun the same command.');
   }
   if (!subject?.trim() || !html?.trim()) {
     throw new Error('A newsletter draft needs a subject and rendered HTML.');
@@ -44,7 +44,7 @@ export async function createNewsletterDraft({
   async function request(endpoint, body) {
     const method = body ? 'POST' : 'GET';
     const retryHint = method === 'POST'
-      ? ' The draft may already exist; rerun pnpm article to look it up before creating another.'
+      ? ' The draft may already exist; rerun the same command to look it up before creating another.'
       : '';
     let response;
     try {

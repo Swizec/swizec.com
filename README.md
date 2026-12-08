@@ -11,6 +11,7 @@ pnpm article    # after writing a post: fix images, index for related-articles,
                 # render newsletter assets, refresh image manifest, commit/push,
                 # then create a ConvertKit (Kit) draft with title + rendered HTML
 pnpm images     # regenerate lib/image-manifest.json after adding/changing images
+pnpm newsletter # render the latest article and create/reuse its Kit draft
 pnpm newsletter:preview # render the latest article locally without creating a draft
 ```
 
@@ -19,8 +20,16 @@ specific post (or disambiguate two posts on the same date), run:
 
 ```bash
 pnpm article "Publish my article" --article pages/blog/my-article/index.mdx
+pnpm newsletter pages/blog/my-article/index.mdx
 pnpm newsletter:preview pages/blog/my-article/index.mdx
 ```
+
+`pnpm newsletter` runs just newsletter preparation and Kit draft creation. It
+skips image downloading, indexing, committing, and pushing, and also accepts
+`--article pages/blog/my-article/index.mdx`. Any generated images and the
+article's `newsletter-assets.json` still need to be committed and deployed
+before their public image URLs work. Repeated runs reuse an existing broadcast
+without overwriting edits in Kit.
 
 Set `CONVERTKIT_APIKEY_V4` in `.env.local` (the same v4 key used by signup forms).
 The script also reads `.env`, `.env.development`, and mode-specific local files;
@@ -48,7 +57,9 @@ first render; the resulting PNGs are cached locally and deployed with the post.
 
 The command prints a local HTML preview in `.cache/newsletters/` and a Kit
 broadcast link. As before, all preparation steps run even if an earlier one
-fails; failures and recovery hints are reported before git is skipped.
+fails. Image-download failures print a warning and continue with the existing
+image URLs; they do not block publishing or draft creation. Other preparation
+failures and recovery hints are reported before git is skipped.
 If indexing, rendering, committing, or pushing fails, no draft
 is created. If Kit fails after the push, rerun the same command: it finds an
 existing broadcast by article URL without duplicating it or overwriting edits

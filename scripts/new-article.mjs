@@ -9,7 +9,8 @@
 //   6. ConvertKit draft — create a private, unscheduled newsletter after the push
 //
 // Run every preparation step even if one fails, then report what needs attention.
-// Commit, push, and draft creation require all preparation steps to succeed.
+// Image downloads are best effort; other preparation steps must succeed before
+// committing, pushing, and creating the draft.
 import { spawnSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 import { loadNewsletterEnv, prepareNewsletter } from './newsletter/prepare.mjs';
@@ -49,6 +50,7 @@ export async function publishArticle({ message = 'Update articles', article } = 
     {
       name: 'fix-images',
       cmd: ['bun', 'bin/download-images.ts'],
+      optional: true,
       hint: 'remote image download failed — rerun `bun bin/download-images.ts` to retry',
     },
     {
@@ -78,8 +80,12 @@ export async function publishArticle({ message = 'Update articles', article } = 
       if (step.cmd) command(step.cmd[0], step.cmd.slice(1));
       else await step.run();
     } catch (error) {
-      failed.push(step);
-      log(`✗ ${step.name} failed: ${error.message} — ${step.hint}`);
+      if (step.optional) {
+        log(`⚠ ${step.name} failed; continuing with existing image URLs: ${error.message} — ${step.hint}`);
+      } else {
+        failed.push(step);
+        log(`✗ ${step.name} failed: ${error.message} — ${step.hint}`);
+      }
     }
   }
   if (failed.length) {
