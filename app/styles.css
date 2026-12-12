@@ -742,8 +742,8 @@ article a.article-reference-link:is(:hover, :focus-visible, .is-active) .article
   font-size: 0.6875rem;
 }
 
-.article-references-mobile {
-  display: none;
+.article-references-footer {
+  margin-top: 2.5rem;
 }
 
 @media (min-width: 961px) {
@@ -802,11 +802,6 @@ article a.article-reference-link:is(:hover, :focus-visible, .is-active) .article
 
   .article-references-desktop {
     display: none;
-  }
-
-  .article-references-mobile {
-    display: block;
-    margin-top: 2.5rem;
   }
 }
 

@@ -1,6 +1,6 @@
 // Article citations are compiled into ordinary links, so their text and
 // numbered markers still work before hydration. The route uses the exported
-// metadata for both the desktop reference well and the mobile source list.
+// metadata for both the desktop reference well and the article's source list.
 import { defineHastPlugin } from 'satteri';
 import { esm } from './helpers.mjs';
 

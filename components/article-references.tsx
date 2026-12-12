@@ -29,13 +29,13 @@ function sourceAddress(href: string) {
   return href.replace(/^https?:\/\//, "").replace(/^www\./, "")
 }
 
-export function ArticleReferenceList({ mobile = false }: { mobile?: boolean }) {
+export function ArticleReferenceList({ variant = "footer" }: { variant?: "footer" | "sidebar" }) {
   const context = useContext(References)
   if (!context || context.references.length === 0) return null
-  if (!mobile) return <ArticleReferenceWell />
+  if (variant === "sidebar") return <ArticleReferenceWell />
 
   return (
-    <section className="article-references article-references-mobile" aria-label="Article references">
+    <section id="article-references" className="article-references article-references-footer" aria-label="Article references">
       <h2>References</h2>
       <ol>
         {context.references.map((reference) => (
@@ -80,7 +80,7 @@ function ArticleReferenceWell() {
     const links = articleRef.current?.querySelectorAll<HTMLAnchorElement>("a[data-reference-number]") ?? []
     const byNumber = new Map(references.map((reference) => [reference.number, reference]))
     // Each occurrence gets its own attached callout, even when two links
-    // share a reference number. Mobile still lists each destination once.
+    // share a reference number. The footer lists each destination once.
     setCitations([...links].flatMap((link, id) => {
       const reference = byNumber.get(Number(link.dataset.referenceNumber))
       return reference ? [{ id, link, reference }] : []
@@ -236,7 +236,7 @@ export function ArticleReferences({
       <article ref={articleRef}>{children}</article>
       <aside className="article-sidebar" aria-label="Books and article references">
         {books}
-        <ArticleReferenceList />
+        <ArticleReferenceList variant="sidebar" />
       </aside>
     </References.Provider>
   )
