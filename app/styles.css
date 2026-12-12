@@ -670,11 +670,25 @@ article a.article-reference-link:is(:hover, :focus-visible, .is-active) .article
   padding: 0;
 }
 
-.article-references-desktop ol {
+.article-reference-stage {
   flex: 1;
   min-height: 0;
+  position: relative;
+}
+
+.article-references-desktop ol {
+  height: 100%;
   overflow: clip;
   position: relative;
+}
+
+.article-reference-inspection {
+  background: var(--color-background-body);
+  inset: 0 0 auto;
+  max-height: 100%;
+  overflow-y: auto;
+  position: absolute;
+  z-index: 1;
 }
 
 /* Callouts follow their citation lines, pause at this well's top edge,
@@ -691,7 +705,8 @@ article a.article-reference-link:is(:hover, :focus-visible, .is-active) .article
   visibility: visible;
 }
 
-.article-references li {
+.article-references li,
+.article-reference-inspection {
   font-size: 0.8125rem;
   line-height: 1.5;
   margin: 0;
@@ -707,7 +722,8 @@ article a.article-reference-link:is(:hover, :focus-visible, .is-active) .article
   transition: background-color 120ms ease;
 }
 
-.article-references a.article-reference-source:is(:hover, :focus-visible, .is-active) {
+.article-references a.article-reference-source:is(:hover, :focus-visible, .is-active),
+.article-reference-inspection a.article-reference-source {
   background: var(--color-background-yellow);
   border-left-color: var(--color-border);
 }

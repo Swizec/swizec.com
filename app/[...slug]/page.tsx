@@ -116,7 +116,6 @@ export default async function Page() {
       <Byline published={page.published} />
       {isBlogPost && <OldPostNote published={page.published} />}
       <MDXContent />
-      {isBlogPost && <ArticleReferenceList />}
       {archiveQuery && (
         <ArticleArchive
           query={archiveQuery}
@@ -138,6 +137,7 @@ export default async function Page() {
       {isBlogPost && (
         <NewsletterSignup formKey={page.content_upgrade ?? undefined} />
       )}
+      {isBlogPost && <ArticleReferenceList />}
       {isBlogPost && <BookPromo upgradeKey={page.content_upgrade ?? undefined} />}
       {isBlogPost && <RelatedArticles url={articleUrl} />}
       {isBlogPost && references.length > 0 && (
