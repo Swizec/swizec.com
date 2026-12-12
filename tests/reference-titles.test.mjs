@@ -1,9 +1,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { PassThrough } from 'node:stream';
+import { createReferencePdf } from './helpers/reference-pdf.mjs';
 import {
     createReferenceTitleResolver,
     extractSourceTitle,
     isPublicSourceAddress,
+    readSourceTitleResponse,
     resolveLocalReferenceTitles,
 } from '../lib/reference-titles.ts';
 
@@ -83,6 +86,72 @@ test('remote enrichment coalesces URLs across fragments and requests, preserves 
     assert.equal(fetched.length, 2, 'successful and failed metadata should both be cached');
 });
 
+test('local PDF sources are enriched while ordinary local pages still avoid network requests', async () => {
+    const fetched = [];
+    const resolve = createReferenceTitleResolver({
+        loadTitle: async (url) => { fetched.push(url.href); return 'PDF document title'; },
+    });
+    const resolved = await resolve([
+        reference('/pdfs/paper.pdf#page=2'),
+        reference('https://swizec.com/pdfs/another.PDF?download=1', 2),
+        reference('/about', 3),
+    ], '/blog/test/');
+    assert.deepEqual(fetched, ['https://swizec.com/pdfs/paper.pdf', 'https://swizec.com/pdfs/another.PDF?download=1']);
+    assert.equal(resolved[0].title, 'PDF document title');
+    assert.equal(resolved[0].href, '/pdfs/paper.pdf#page=2');
+    assert.equal(resolved[2].title, 'Authored link text');
+});
+
+const sourceResponse = (headers, statusCode = 200) => Object.assign(new PassThrough(), { headers, statusCode });
+const responseTitle = (response, signal = new AbortController().signal, href = 'https://example.com/paper.pdf') =>
+    readSourceTitleResponse(response, new URL(href), signal);
+
+test('source responses still read HTML titles and reject non-document or failed responses', async () => {
+    const html = sourceResponse({ 'content-type': 'text/html; charset=utf-8' });
+    const title = responseTitle(html);
+    html.end('<head><title>Source title</title></head><body>Article</body>');
+    assert.equal(await title, 'Source title');
+    for (const response of [
+        sourceResponse({ 'content-type': 'image/png' }),
+        sourceResponse({ 'content-type': 'application/pdf' }, 404),
+    ]) {
+        assert.equal(await responseTitle(response), undefined);
+        assert.equal(response.destroyed, true);
+    }
+});
+
+test('PDF downloads obey declared and streamed size limits and cancellation', async () => {
+    const oversized = sourceResponse({ 'content-type': 'application/pdf', 'content-length': String(5 * 1024 * 1024) });
+    assert.equal(await responseTitle(oversized), undefined);
+    assert.equal(oversized.destroyed, true);
+
+    const streamed = sourceResponse({ 'content-type': 'application/pdf' });
+    const result = responseTitle(streamed);
+    streamed.end(Buffer.alloc(4 * 1024 * 1024 + 1));
+    assert.equal(await result, undefined);
+    assert.equal(streamed.destroyed, true);
+
+    const controller = new AbortController();
+    const slow = sourceResponse({ 'content-type': 'application/pdf' });
+    const cancelled = responseTitle(slow, controller.signal);
+    slow.write('%PDF-1.7');
+    controller.abort();
+    assert.equal(await cancelled, undefined);
+    assert.equal(slow.destroyed, true);
+});
+
+test('PDF responses read document titles by MIME type, with binary downloads supported for PDF paths', async () => {
+    for (const [contentType, href] of [
+        ['application/pdf', 'https://example.com/download?id=123'],
+        ['application/octet-stream', 'https://example.com/paper.PDF?download=1'],
+    ]) {
+        const response = sourceResponse({ 'content-type': contentType });
+        const result = responseTitle(response, new AbortController().signal, href);
+        response.end(createReferencePdf({ title: 'The original paper title' }));
+        assert.equal(await result, 'The original paper title');
+    }
+});
+
 test('remote metadata has a global concurrency bound and a deadline, leaving slow sources readable', async () => {
     let active = 0;
     let peak = 0;
@@ -107,4 +176,30 @@ test('remote metadata has a global concurrency bound and a deadline, leaving slo
     assert.ok(Date.now() - started < 200, 'slow sources should not hold rendering indefinitely');
     assert.deepEqual(a, refs);
     assert.deepEqual(b, refs);
+});
+
+test('PDFs have additional download time while sharing the article deadline', async () => {
+    const resolve = createReferenceTitleResolver({
+        timeoutMs: 10,
+        pdfTimeoutMs: 100,
+        budgetMs: 80,
+        loadTitle: async () => {
+            await new Promise((done) => setTimeout(done, 30));
+            return 'Document title';
+        },
+    });
+    const [html, pdf] = await resolve([
+        reference('https://example.com/page'),
+        reference('https://example.com/paper.pdf'),
+    ], '/blog/test/');
+    assert.equal(html.title, 'Authored link text');
+    assert.equal(pdf.title, 'Document title');
+
+    const deadline = createReferenceTitleResolver({
+        pdfTimeoutMs: 100,
+        budgetMs: 10,
+        loadTitle: async () => { await new Promise((done) => setTimeout(done, 30)); return 'Too late'; },
+    });
+    const [expired] = await deadline([reference('https://example.com/paper.pdf')], '/blog/test/');
+    assert.equal(expired.title, 'Authored link text');
 });
