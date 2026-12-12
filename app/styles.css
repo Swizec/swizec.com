@@ -756,6 +756,9 @@ article a.article-reference-link:is(:hover, :focus-visible, .is-active) .article
 .article-reference-url {
   color: var(--color-text-secondary);
   font-size: 0.6875rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .article-references-footer {
