@@ -1,0 +1,64 @@
+---
+title: "Vibe coding is the new spreadsheet"
+description: "Spreadsheets are how a business discovers the software they need. But for the first time in my career business people have stopped handing me spreadsheets to productionize."
+published: 2026-12-12
+categories: "Software Engineering"
+content_upgrade: ScalingFast
+---
+
+[name|Friend], the world runs on _"that spreadsheet our intern built that one summer"_.
+
+Little one-off apps full of complex logic running entire businesses. No version control, no tests, no deployments. Fully local, rarely backed up, and if that one computer in the office dies the whole accounting/warehousing/sales/support/project-management or whatever department crumbles. The work would take weeks to rebuild and the data loss may be unrecoverable.
+
+That's the world of small business. I grew up in that world.
+
+_PS: you can [read and share this online](https://swizec.com/blog/vibe-coding-is-the-new-spreadsheet)_
+
+My first project manager at a design agency used a spreadsheet when we finally couldn't keep track by memory. My mom's partner runs his construction business out of spreadsheets in 2026. Pay for software? What's wrong with you!? We have software at home (MS Office).
+
+But it's also the world of fast-moving silicon valley startups. The business side _loves_ spreadsheets.
+
+Need to organize your thoughts? Spreadsheet. Keep track of a process? Spreadsheet. Build a hiring funnel? Spreadsheet. Gantt chart your project? Spreadsheet. Plan the next quarter? Spreadsheet. Iterate on a new production process? Spreadsheet.
+
+My favorite product manager would do all her planning work in a spreadsheet. Braindump your thoughts, move things around, get organized, talk to stakeholders, find alignment, then use Jira as the final dumping ground before handing off to engineers. Too clunky she said. Can't use Jira to think.
+
+Personally I like bullet points to think. Even spreadsheets add too much friction.
+
+https://x.com/Swizec/status/2131276742606438453
+
+Doesn't help that I'm hilariously bad at spreadsheets. My business-pilled friends used to make fun of me 💀
+
+But there's a thing here. Why do businesses love spreadsheets so much? Why does work happen in a spreadsheet then transfer to The Software for record keeping?
+
+Flexibility [name|]. Spreadsheets are flexible.
+
+You have a two-dimensional addressable memory space and all the freedom in the world to tinker. No engineers to say you're doing it wrong. No pressure to productionize. No-one even to judge if you're doing it right. You do your thing, get an answer, and throw away the spreadsheet. A spreadsheet is the single-use bash command of the business world.
+
+Keep doing the same thing over and over? Save your spreadsheet, plug in the new numbers. Totally fine if your process is half manual and the work's not automated. That's okay. It's your job to produce the outcome, nobody asks how.
+
+Spreadsheets are how a business discovers the software it needs. My whole career I've spent turning these into Software.
+
+The business folk develop a process, run it on spreadsheets, tinker and tweak, then one day it's time to scale. Alice from accounting no longer has time for the spreadsheet. Too many people using this and finding bugs. Little things don't fit together. When Alice runs the process it says A but when Bob does the same work the outcome is B. That's odd.
+
+Alice and Bob built the prototype. They iterated. The process works. Now you, The Engineer, get to make it scalable. Sand off all the imperfections, find the central 30% that does 90% of the work. Keep the 5% you can't automate manual. Throw away the bits that were never necessary.
+
+You build Software. With version control and code review and change management and instead of maintaining their mess Alice and Bob can turn the crank. They know it works. You built this right. It's never going to break again or produce an unexpected result.
+
+And the hard part will be agreeing on all the edge cases. The weird imperfections nobody even realized were there. Alice and Bob papered over those with their expertise and experience.
+
+https://x.com/michael_timbs/status/2129457423140483098
+
+The operator hides imperfections in the process, that's the big learning from reliability engineering. You do this every time you decide to ignore a flaky test and ship.
+
+Spreadsheets aren't going anywhere. Lindy effect – any technology used for 40 years is likely to stay used for another 40 – but there's a new kid in town: vibe coding.
+
+For the first time in my career business people have stopped handing me spreadsheets. I'm getting little HTML+JS apps instead. Whole webapps doing their thing, looking great with our design system, reading data straight from production or the data warehouse or any number of 3rd party APIs. It's amazing to see.
+
+And last week someone asked _"hey, we built this app and it's working, but can you make it write back to our production database?"_
+
+It's a new world [name|my friend].
+
+Cheers,<br/>
+~Swizec
+
+[sparkjoy|vibe-coding-is-the-new-spreadsheet]
