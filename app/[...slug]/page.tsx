@@ -116,7 +116,7 @@ export default async function Page() {
       <Byline published={page.published} />
       {isBlogPost && <OldPostNote published={page.published} />}
       <MDXContent />
-      {isBlogPost && <ArticleReferenceList mobile />}
+      {isBlogPost && <ArticleReferenceList />}
       {archiveQuery && (
         <ArticleArchive
           query={archiveQuery}
