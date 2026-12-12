@@ -5,76 +5,91 @@ import { layoutReferenceCallouts } from '../lib/reference-layout.ts';
 const options = { railTop: 340, viewportTop: 64, viewportBottom: 800 };
 const citation = (top, { id = 1, height = 100 } = {}) => ({ id, top, bottom: top + 24, height });
 const position = (top) => layoutReferenceCallouts([citation(top)], options)[0];
+const scrollTo = (items, scroll) => items.map((item) => ({ ...item, top: item.top - scroll, bottom: item.bottom - scroll }));
 
 test('a source follows its line, pins below the books, then scrolls away as the line exits', () => {
-    assert.deepEqual(position(600), { id: 1, top: 600, visible: true });
-    assert.deepEqual(position(500), { id: 1, top: 500, visible: true });
-    assert.deepEqual(position(300), { id: 1, top: 340, visible: true });
-    assert.deepEqual(position(200), { id: 1, top: 340, visible: true });
-
-    const leaving = position(100);
-    assert.equal(leaving.top, 300);
-    assert.equal(leaving.visible, true, 'the lower portion remains visible below the clipping edge');
+    assert.deepEqual(position(600), { id: 1, top: 600, clipTop: 0, visible: true });
+    assert.deepEqual(position(500), { id: 1, top: 500, clipTop: 0, visible: true });
+    assert.deepEqual(position(300), { id: 1, top: 340, clipTop: 0, visible: true });
+    assert.deepEqual(position(200), { id: 1, top: 340, clipTop: 0, visible: true });
+    assert.deepEqual(position(100), { id: 1, top: 300, clipTop: 40, visible: true });
     assert.equal(position(40).visible, false, 'the source is gone when its line leaves the viewport');
     assert.equal(position(800).visible, false, 'sources below the viewport do not appear early');
 });
 
-test('same-line and nearby sources do not overlap while attached, pinned, or leaving', () => {
+test('same-line and nearby sources keep their visible portions separated', () => {
     const initial = [citation(600, { id: 1 }), citation(600, { id: 2 }), citation(640, { id: 3, height: 80 })];
-    for (const scroll of [0, 150, 300, 400, 450, 500]) {
-        const occurrences = initial.map((item) => ({ ...item, top: item.top - scroll, bottom: item.bottom - scroll }));
+    for (let scroll = 0; scroll < 650; scroll++) {
+        const occurrences = scrollTo(initial, scroll);
         const placed = layoutReferenceCallouts(occurrences, options);
-        for (let i = 1; i < placed.length; i++) {
-            assert.ok(placed[i].top >= placed[i - 1].top + occurrences[i - 1].height + 8);
+        const visible = placed.filter(({ visible }) => visible);
+        for (let i = 1; i < visible.length; i++) {
+            const previous = visible[i - 1];
+            const previousHeight = occurrences.find(({ id }) => id === previous.id).height;
+            assert.ok(visible[i].top + visible[i].clipTop >= previous.top + previousHeight,
+                `visible cards overlap at scroll ${scroll}`);
         }
     }
-    const sameLineExit = layoutReferenceCallouts([citation(40, { id: 1 }), citation(40, { id: 2 })], options);
-    assert.ok(sameLineExit.every(({ visible }) => !visible));
 });
 
-test('separate occurrences retain separate positions and reverse scrolling restores them', () => {
+test('future citations never push an earlier source away from its line', () => {
+    const first = citation(700, { id: 1 });
+    const future = Array.from({ length: 8 }, (_, i) => citation(730 + i * 30, { id: i + 2 }));
+    const combined = layoutReferenceCallouts([first, ...future], options);
+    assert.deepEqual(combined[0], layoutReferenceCallouts([first], options)[0]);
+    assert.equal(combined[0].top, first.top);
+
+    // Sources enter the viewport one by one. None can pull an already
+    // visible predecessor upwards to make room for itself.
+    for (let count = 1; count <= future.length; count++) {
+        const prefix = layoutReferenceCallouts([first, ...future.slice(0, count)], options);
+        assert.deepEqual(prefix[0], combined[0]);
+    }
+});
+
+test('crowded source positions remain continuous as lines enter and leave the viewport', () => {
+    const bounds = { railTop: 300, viewportTop: 64, viewportBottom: 704 };
+    const initial = Array.from({ length: 9 }, (_, i) => citation(500 + i * 30, { id: i + 1 }));
+    const epsilon = 0.001;
+
+    // The former backward-packing implementation moved visible cards 79px
+    // on a 1px scroll at offsets 7 and 37 as new citations entered view.
+    for (let scroll = 0; scroll < 800; scroll++) {
+        const before = layoutReferenceCallouts(scrollTo(initial, scroll - epsilon), bounds);
+        const after = layoutReferenceCallouts(scrollTo(initial, scroll + epsilon), bounds);
+        for (let i = 0; i < after.length; i++) {
+            if (!before[i].visible && !after[i].visible) continue;
+            assert.ok(Math.abs(after[i].top - before[i].top) < 0.1,
+                `source ${i + 1} jumps at scroll ${scroll}`);
+            assert.ok(Math.abs(after[i].clipTop - before[i].clipTop) < 0.1);
+        }
+    }
+    for (const scroll of [7, 37]) {
+        const before = layoutReferenceCallouts(scrollTo(initial, scroll - 1), bounds);
+        const after = layoutReferenceCallouts(scrollTo(initial, scroll), bounds);
+        for (let i = 0; i < after.length; i++) {
+            if (before[i].visible && after[i].visible) {
+                assert.ok(Math.abs(after[i].top - before[i].top) <= 1);
+            }
+        }
+    }
+});
+
+test('expired sources release their space and reverse scrolling restores the same layout', () => {
     const occurrences = [citation(450, { id: 1 }), citation(700, { id: 2 })];
     const original = layoutReferenceCallouts(occurrences, options);
-    const scrolled = occurrences.map((item) => ({ ...item, top: item.top - 500, bottom: item.bottom - 500 }));
-    assert.equal(layoutReferenceCallouts(scrolled, options)[0].visible, false);
+    const scrolled = scrollTo(occurrences, 500);
+    const placed = layoutReferenceCallouts(scrolled, options);
+    assert.equal(placed[0].visible, false);
+    assert.deepEqual(placed[1], layoutReferenceCallouts([scrolled[1]], options)[0], 'expired card reserves no space');
     assert.deepEqual(layoutReferenceCallouts(occurrences, options), original);
     assert.deepEqual(original.map(({ top }) => top), [450, 700]);
-    assert.deepEqual(occurrences, [citation(450, { id: 1 }), citation(700, { id: 2 })], 'layout does not mutate measured rectangles');
+    assert.deepEqual(occurrences, [citation(450, { id: 1 }), citation(700, { id: 2 })], 'layout does not mutate rectangles');
 });
 
-test('expired lines do not reserve space and a focused visible source can be brought above the bottom edge', () => {
-    const occurrences = [citation(20, { id: 1 }), citation(740, { id: 2 }), citation(750, { id: 3 })];
-    const withoutFocus = layoutReferenceCallouts(occurrences, options);
-    assert.equal(withoutFocus[0].visible, false);
-    assert.equal(withoutFocus[2].visible, false);
-
-    const focused = layoutReferenceCallouts(occurrences, { ...options, activeId: 3 });
-    assert.equal(focused[2].top, 700);
-    assert.equal(focused[2].visible, true);
-    assert.ok(focused[1].top + occurrences[1].height + 8 <= focused[2].top);
-    assert.equal(layoutReferenceCallouts(occurrences, { ...options, activeId: 1 })[0].visible, false);
-});
-
-test('short viewports clip cards without inventing space below the book banners', () => {
+test('short viewports and unmeasured cards cannot create phantom sources', () => {
     const short = { railTop: 340, viewportTop: 64, viewportBottom: 400 };
-    const occurrences = [citation(370)];
-    const [visible] = layoutReferenceCallouts(occurrences, { ...short, activeId: 1 });
-    assert.equal(visible.top, 340);
-    assert.equal(visible.visible, true);
-    assert.equal(layoutReferenceCallouts(occurrences, { ...short, viewportBottom: 340 })[0].visible, false);
-});
-
-test('hovering a source that is leaving reveals the full card without overlap or keeping expired sources', () => {
-    const occurrences = [citation(90, { id: 1 }), citation(100, { id: 2 }), citation(110, { id: 3 })];
-    const normal = layoutReferenceCallouts(occurrences, options);
-    assert.ok(normal[1].top < options.railTop, 'the middle source is already sliding behind the books');
-
-    const active = layoutReferenceCallouts(occurrences, { ...options, activeId: 2 });
-    assert.deepEqual(active[1], { id: 2, top: options.railTop, visible: true });
-    assert.ok(active[0].top + occurrences[0].height + 8 <= active[1].top);
-    assert.ok(active[1].top + occurrences[1].height + 8 <= active[2].top);
-    assert.deepEqual(layoutReferenceCallouts(occurrences, options), normal, 'leaving the source restores its normal position');
-
-    const expired = occurrences.map((item) => ({ ...item, top: item.top - 100, bottom: item.bottom - 100 }));
-    assert.ok(layoutReferenceCallouts(expired, { ...options, activeId: 2 }).every(({ visible }) => !visible));
+    assert.equal(layoutReferenceCallouts([citation(370)], short)[0].visible, true);
+    assert.equal(layoutReferenceCallouts([citation(370)], { ...short, viewportBottom: 340 })[0].visible, false);
+    assert.equal(layoutReferenceCallouts([citation(370, { height: 0 })], short)[0].visible, false);
 });

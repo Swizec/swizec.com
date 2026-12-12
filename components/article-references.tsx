@@ -73,7 +73,10 @@ type Citation = { id: number; link: HTMLAnchorElement; reference: ArticleReferen
 function ArticleReferenceWell() {
   const { articleRef, references, active } = useContext(References)!
   const [citations, setCitations] = useState<Citation[]>([])
+  const [inspectionId, setInspectionId] = useState<number | null>(null)
   const listRef = useRef<HTMLOListElement>(null)
+  const inspectionRef = useRef<HTMLDivElement>(null)
+  const inspectedCitationRef = useRef<number | null>(null)
   const scheduleRef = useRef<() => void>(() => {})
 
   useEffect(() => {
@@ -92,9 +95,17 @@ function ArticleReferenceWell() {
     const list = listRef.current
     if (!article || !list) return
     const rows = [...list.querySelectorAll<HTMLElement>("[data-citation-id]")]
+    const inspection = inspectionRef.current
     const header = document.querySelector<HTMLElement>(".site-header")
     const desktop = window.matchMedia("(min-width: 961px)")
     let frame = 0
+    let dismissTimer: ReturnType<typeof setTimeout> | undefined
+    const showInspection = (id: number | null) => {
+      clearTimeout(dismissTimer)
+      dismissTimer = undefined
+      inspectedCitationRef.current = id
+      setInspectionId((previous) => previous === id ? previous : id)
+    }
 
     const position = () => {
       frame = 0
@@ -107,31 +118,54 @@ function ArticleReferenceWell() {
         const text = link.querySelector(".article-reference-text") ?? link
         const lines = text.getClientRects()
         const line = lines[lines.length - 1] ?? link.getBoundingClientRect()
-        return { id, top: line.top, bottom: line.bottom, height: rows[index]?.offsetHeight ?? 0 }
+        return { id, top: line.top, bottom: line.bottom, height: rows[index]?.getBoundingClientRect().height ?? 0 }
       })
-      const rowId = (selector: string) => {
-        const row = rows.find((row) => row.matches(selector))
-        return row ? Number(row.dataset.citationId) : undefined
-      }
-      const activeId = rowId(":hover")
-        ?? citations.find(({ link }) => link.matches(":hover"))?.id
-        ?? rowId(":focus-within")
-        ?? citations.find(({ link }) => link.matches(":focus"))?.id
+      const viewportBottom = Math.min(window.innerHeight, rail.bottom)
       const positions = layoutReferenceCallouts(measurements, {
         railTop: rail.top,
         viewportTop,
-        viewportBottom: Math.min(window.innerHeight, rail.bottom),
-        activeId,
+        viewportBottom,
       })
+
+      // Inspect a clipped citation in a separate, fixed preview. Highlighting
+      // must never repack the stack beneath the pointer and retrigger hover.
+      const inline = citations.find(({ link }) => link.matches(":hover"))
+        ?? citations.find(({ link }) => link.matches(":focus"))
+      const focusedRow = rows.find((row) => row.matches(":focus-within"))
+      const inspectionHasPointer = inspection?.matches(":hover, :focus-within")
+      const inspectedId = inline?.id
+        ?? (inspectionHasPointer ? inspectedCitationRef.current : undefined)
+        ?? (focusedRow ? Number(focusedRow.dataset.citationId) : undefined)
+      const index = citations.findIndex(({ id }) => id === inspectedId)
+      const card = positions[index]
+      const line = measurements[index]
+      const clipped = card && line && (
+        card.clipTop > 0 || card.top < rail.top || card.top + line.height > viewportBottom
+      )
+      const nextInspection = clipped && line.bottom > viewportTop && line.top < window.innerHeight
+        ? inspectedId ?? null
+        : null
 
       // Keep scroll geometry out of React state. Read rectangles first,
       // then update transforms together once per animation frame.
-      positions.forEach(({ top, visible }, index) => {
+      positions.forEach(({ top, visible, clipTop }, index) => {
         const row = rows[index]
         if (!row) return
         row.style.transform = `translateY(${top - rail.top}px)`
+        row.style.clipPath = `inset(${clipTop}px 0 0)`
         row.dataset.visible = String(visible)
       })
+      if (nextInspection !== null) {
+        showInspection(nextInspection)
+      } else if (inspectedCitationRef.current !== null) {
+        const previousLine = measurements.find(({ id }) => id === inspectedCitationRef.current)
+        if (inline || focusedRow || !previousLine || previousLine.bottom <= viewportTop || previousLine.top >= window.innerHeight) {
+          showInspection(null)
+        } else if (dismissTimer === undefined) {
+          // Give the pointer time to cross the gutter and reach the source.
+          dismissTimer = setTimeout(() => showInspection(null), 250)
+        }
+      }
     }
     const schedule = () => { if (!frame) frame = requestAnimationFrame(position) }
     scheduleRef.current = schedule
@@ -142,7 +176,8 @@ function ArticleReferenceWell() {
     // Repeated citations can share a number, so their focus/hover can move
     // without changing the shared highlight state.
     const interactionEvents = ["mouseover", "mouseout", "focusin", "focusout"]
-    for (const target of [article, list]) {
+    for (const target of [article, list, inspection]) {
+      if (!target) continue
       for (const event of interactionEvents) target.addEventListener(event, schedule)
     }
     const resize = new ResizeObserver(schedule)
@@ -151,11 +186,13 @@ function ArticleReferenceWell() {
     return () => {
       scheduleRef.current = () => {}
       cancelAnimationFrame(frame)
+      clearTimeout(dismissTimer)
       resize.disconnect()
       window.removeEventListener("scroll", schedule)
       window.removeEventListener("resize", schedule)
       desktop.removeEventListener("change", schedule)
-      for (const target of [article, list]) {
+      for (const target of [article, list, inspection]) {
+        if (!target) continue
         for (const event of interactionEvents) target.removeEventListener(event, schedule)
       }
     }
@@ -163,16 +200,23 @@ function ArticleReferenceWell() {
 
   useEffect(() => { scheduleRef.current() }, [active])
 
+  const inspected = citations.find(({ id }) => id === inspectionId)
+
   return (
     <section className="article-references article-references-desktop" aria-label="Article references">
       <h2>References</h2>
-      <ol ref={listRef}>
-        {citations.map(({ id, reference }) => (
-          <li key={id} data-citation-id={id} data-source-number={reference.number}>
-            <ReferenceSource reference={reference} />
-          </li>
-        ))}
-      </ol>
+      <div className="article-reference-stage">
+        <ol ref={listRef}>
+          {citations.map(({ id, reference }) => (
+            <li key={id} data-citation-id={id} data-source-number={reference.number}>
+              <ReferenceSource reference={reference} />
+            </li>
+          ))}
+        </ol>
+        <div ref={inspectionRef} className="article-reference-inspection" hidden={!inspected}>
+          {inspected && <ReferenceSource reference={inspected.reference} />}
+        </div>
+      </div>
     </section>
   )
 }
