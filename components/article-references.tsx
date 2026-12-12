@@ -98,6 +98,7 @@ function ArticleReferenceWell() {
     const inspection = inspectionRef.current
     const header = document.querySelector<HTMLElement>(".site-header")
     const desktop = window.matchMedia("(min-width: 961px)")
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)")
     let frame = 0
     let dismissTimer: ReturnType<typeof setTimeout> | undefined
     const showInspection = (id: number | null) => {
@@ -126,8 +127,19 @@ function ArticleReferenceWell() {
         viewportTop,
         viewportBottom,
       })
+      // Ease into the bottom of the well, then disappear quickly once
+      // clipping starts beneath the books. Tie the fade to scroll position
+      // so reversing direction never leaves a delayed animation behind.
+      const entryDistance = Math.min(120, Math.max(1, rail.height / 3))
+      const opacities = positions.map(({ top, clipTop }, index) => {
+        if (reducedMotion.matches) return 1
+        const entry = Math.max(0, Math.min(1, (viewportBottom - top - clipTop) / entryDistance))
+        const exitDistance = Math.min(28, Math.max(1, measurements[index].height))
+        const exit = Math.max(0, 1 - clipTop / exitDistance)
+        return entry * entry * (3 - 2 * entry) * exit * exit
+      })
 
-      // Inspect a clipped citation in a separate, fixed preview. Highlighting
+      // Inspect a faded or clipped citation in a fixed preview. Highlighting
       // must never repack the stack beneath the pointer and retrigger hover.
       const inline = citations.find(({ link }) => link.matches(":hover"))
         ?? citations.find(({ link }) => link.matches(":focus"))
@@ -139,10 +151,10 @@ function ArticleReferenceWell() {
       const index = citations.findIndex(({ id }) => id === inspectedId)
       const card = positions[index]
       const line = measurements[index]
-      const clipped = card && line && (
-        card.clipTop > 0 || card.top < rail.top || card.top + line.height > viewportBottom
+      const obscured = card && line && (
+        card.clipTop > 0 || card.top < rail.top || card.top + line.height > viewportBottom || opacities[index] < 1
       )
-      const nextInspection = clipped && line.bottom > viewportTop && line.top < window.innerHeight
+      const nextInspection = obscured && line.bottom > viewportTop && line.top < window.innerHeight
         ? inspectedId ?? null
         : null
 
@@ -151,9 +163,11 @@ function ArticleReferenceWell() {
       positions.forEach(({ top, visible, clipTop }, index) => {
         const row = rows[index]
         if (!row) return
+        const opacity = opacities[index]
         row.style.transform = `translateY(${top - rail.top}px)`
         row.style.clipPath = `inset(${clipTop}px 0 0)`
-        row.dataset.visible = String(visible)
+        row.style.opacity = String(opacity)
+        row.dataset.visible = String(visible && opacity > 0)
       })
       if (nextInspection !== null) {
         showInspection(nextInspection)
@@ -173,6 +187,7 @@ function ArticleReferenceWell() {
     window.addEventListener("scroll", schedule, { passive: true })
     window.addEventListener("resize", schedule)
     desktop.addEventListener("change", schedule)
+    reducedMotion.addEventListener("change", schedule)
     // Repeated citations can share a number, so their focus/hover can move
     // without changing the shared highlight state.
     const interactionEvents = ["mouseover", "mouseout", "focusin", "focusout"]
@@ -191,6 +206,7 @@ function ArticleReferenceWell() {
       window.removeEventListener("scroll", schedule)
       window.removeEventListener("resize", schedule)
       desktop.removeEventListener("change", schedule)
+      reducedMotion.removeEventListener("change", schedule)
       for (const target of [article, list, inspection]) {
         if (!target) continue
         for (const event of interactionEvents) target.removeEventListener(event, schedule)

@@ -71,7 +71,9 @@ and mocked Kit API tests. `pnpm test:markdown` covers blog/RSS rendering.
 
 Blog links have numbered references: desktop source callouts follow their
 citation lines, pause beneath the book banners, then scroll away as those lines
-leave the screen. The full list also appears below the newsletter signup on every screen size.
+leave the screen. Callouts fade in as they enter the well and fade out quickly
+under the banners; reduced-motion preferences disable the fade. The full list
+also appears below the newsletter signup on every screen size.
 Internal source titles come from the content index; source titles stream in after
 rendering, with bounded requests and an in-memory cache. PDF references use useful
 document metadata or a prominent heading on the first page, including local
