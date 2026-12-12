@@ -9,6 +9,7 @@
     "preview": "vite preview",
     "images": "node scripts/build-image-manifest.mjs",
     "article": "node scripts/new-article.mjs",
+    "newsletter": "node scripts/create-newsletter.mjs",
     "newsletter:preview": "node scripts/preview-newsletter.mjs",
     "test:newsletter": "node --experimental-strip-types --test tests/newsletter-*.test.mjs tests/article-pipeline.test.mjs",
     "backfill-sparkjoy": "node scripts/backfill-sparkjoy-counts.mjs",

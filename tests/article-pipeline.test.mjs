@@ -82,7 +82,18 @@ test('feature branch publishing pushes that branch and explains production asset
   assert.match(mock.logs.join('\n'), /codex\/new-article.*deploys to production/);
 });
 
-for (const script of ['bin/download-images.ts', 'bin/index-articles.ts']) {
+test('failed image downloads warn but still index, prepare, commit, push, and create the draft', async () => {
+  const mock = pipeline({ failure: (cmd, args) => cmd === 'bun' && args[0] === 'bin/download-images.ts' });
+  assert.deepEqual(await publishArticle({}, mock.dependencies), draft);
+  assert.match(mock.logs.join('\n'), /fix-images failed; continuing with existing image URLs/);
+  assert.match(mock.logs.join('\n'), /rerun `bun bin\/download-images.ts`/);
+  assert.deepEqual(mock.events.map((event) => event.kind === 'command' ? event.args[0] : event.kind), [
+    'bin/download-images.ts', 'bin/index-articles.ts', 'prepare', 'scripts/build-image-manifest.mjs',
+    'rev-parse', 'add', 'diff', 'commit', 'push', 'draft',
+  ]);
+});
+
+for (const script of ['bin/index-articles.ts']) {
   test(`${script} failure still runs remaining preparation steps, but prevents commits, pushes, and drafts`, async () => {
     const mock = pipeline({ failure: (cmd, args) => cmd === 'bun' && args[0] === script });
     await assert.rejects(publishArticle({}, mock.dependencies), /Skipping commit, push, and newsletter draft/);
@@ -108,9 +119,10 @@ test('preparation failures retain recovery hints and a combined summary before g
     failure: (cmd) => cmd === 'bun' || cmd === 'node',
     prepareError: new Error('Cannot render code image'),
   });
-  await assert.rejects(publishArticle({}, mock.dependencies), /4 of 4 steps failed: fix-images, index-articles, newsletter assets, image manifest/);
+  await assert.rejects(publishArticle({}, mock.dependencies), /3 of 4 steps failed: index-articles, newsletter assets, image manifest/);
   const logs = mock.logs.join('\n');
   assert.match(logs, /rerun `bun bin\/download-images.ts`/);
+  assert.match(logs, /fix-images failed; continuing/);
   assert.match(logs, /OPENAI_API_KEY and POSTGRES_URL/);
   assert.match(logs, /Cannot render code image/);
   assert.match(logs, /rerun `pnpm images`/);
