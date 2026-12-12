@@ -1,9 +1,10 @@
 import { lookup } from 'node:dns/promises';
-import { request as httpRequest } from 'node:http';
+import { request as httpRequest, type IncomingMessage } from 'node:http';
 import { request as httpsRequest } from 'node:https';
 import { isIP } from 'node:net';
 import { StringDecoder } from 'node:string_decoder';
 import { decodeHTML } from 'entities';
+import { extractPdfReferenceTitle } from './pdf-reference-title.ts';
 
 export type ArticleReference = { number: number; href: string; title: string };
 type SourcePage = {
@@ -14,6 +15,7 @@ type SourcePage = {
 
 const SITE_URL = 'https://swizec.com';
 const MAX_RESPONSE_BYTES = 256 * 1024;
+const MAX_PDF_BYTES = 4 * 1024 * 1024;
 const MAX_ARTICLE_SOURCES = 60;
 
 function sourceUrl(href: string, articleUrl: string): URL | undefined {
@@ -116,6 +118,67 @@ async function publicAddress(url: URL): Promise<string | undefined> {
         ? addresses[0].address : undefined;
 }
 
+// PDF metadata can live at the end of the file or in compressed objects, so
+// read a bounded complete document instead of scanning its first few bytes.
+export function readSourceTitleResponse(
+    response: IncomingMessage,
+    url: URL,
+    signal: AbortSignal,
+): Promise<string | undefined> {
+    const contentType = response.headers['content-type'] ?? '';
+    const isPdf = /^application\/(?:pdf|x-pdf)\b/i.test(contentType)
+        || (/^application\/octet-stream\b/i.test(contentType) && /\.pdf$/i.test(url.pathname));
+    if (signal.aborted || (response.statusCode ?? 500) >= 400 ||
+        (!isPdf && !/^text\/html\b|^application\/xhtml\+xml\b/i.test(contentType)) ||
+        (isPdf && Number(response.headers['content-length']) > MAX_PDF_BYTES)) {
+        response.destroy();
+        return Promise.resolve(undefined);
+    }
+
+    return new Promise((resolve) => {
+        const decoder = new StringDecoder('utf8');
+        const chunks: Uint8Array[] = [];
+        let html = '';
+        let bytes = 0;
+        let settled = false;
+        const finish = (title?: string) => {
+            if (settled) return;
+            settled = true;
+            signal.removeEventListener('abort', abort);
+            resolve(title);
+        };
+        const abort = () => { finish(); response.destroy(); };
+        signal.addEventListener('abort', abort, { once: true });
+        response.on('data', (chunk: Buffer) => {
+            if (settled) return;
+            if (isPdf) {
+                bytes += chunk.length;
+                if (bytes > MAX_PDF_BYTES) { abort(); return; }
+                chunks.push(new Uint8Array(chunk));
+                return;
+            }
+            const remaining = MAX_RESPONSE_BYTES - bytes;
+            html += decoder.write(chunk.subarray(0, remaining));
+            bytes += Math.min(chunk.length, remaining);
+            if (bytes >= MAX_RESPONSE_BYTES || /<\/head\s*>/i.test(html)) {
+                finish(extractSourceTitle(html));
+                response.destroy();
+            }
+        });
+        response.on('end', () => {
+            if (settled) return;
+            if (isPdf) {
+                void extractPdfReferenceTitle(new Uint8Array(Buffer.concat(chunks)), signal)
+                    .then((title) => finish(signal.aborted ? undefined : title), () => finish());
+            } else {
+                finish(extractSourceTitle(html + decoder.end()));
+            }
+        });
+        response.on('aborted', () => finish());
+        response.on('error', () => finish());
+    });
+}
+
 async function fetchSourceTitle(url: URL, signal: AbortSignal, redirects = 0): Promise<string | undefined> {
     if (signal.aborted || redirects > 3 || !sourceUrl(url.href, '/')) return;
     const address = await publicAddress(url);
@@ -132,7 +195,8 @@ async function fetchSourceTitle(url: URL, signal: AbortSignal, redirects = 0): P
             servername: url.hostname,
             headers: {
                 Host: url.host,
-                Accept: 'text/html,application/xhtml+xml',
+                Accept: 'text/html,application/xhtml+xml,application/pdf',
+                'Accept-Encoding': 'identity',
                 'User-Agent': 'SwizecSourceReferences/1.0 (+https://swizec.com)',
             },
         };
@@ -143,27 +207,7 @@ async function fetchSourceTitle(url: URL, signal: AbortSignal, redirects = 0): P
                 resolve(next ? fetchSourceTitle(next, signal, redirects + 1).catch(() => undefined) : undefined);
                 return;
             }
-            if ((response.statusCode ?? 500) >= 400 ||
-                !/^text\/html\b|^application\/xhtml\+xml\b/i.test(response.headers['content-type'] ?? '')) {
-                response.destroy();
-                resolve(undefined);
-                return;
-            }
-            const decoder = new StringDecoder('utf8');
-            let html = '';
-            let bytes = 0;
-            response.on('data', (chunk: Buffer) => {
-                const remaining = MAX_RESPONSE_BYTES - bytes;
-                html += decoder.write(chunk.subarray(0, remaining));
-                bytes += Math.min(chunk.length, remaining);
-                // Stop once we have the head; no need to download the article.
-                if (bytes >= MAX_RESPONSE_BYTES || /<\/head\s*>/i.test(html)) {
-                    resolve(extractSourceTitle(html));
-                    response.destroy();
-                }
-            });
-            response.on('end', () => resolve(extractSourceTitle(html + decoder.end())));
-            response.on('error', () => resolve(undefined));
+            resolve(readSourceTitleResponse(response, url, signal));
         });
         req.on('error', () => resolve(undefined));
         req.end();
@@ -173,6 +217,7 @@ async function fetchSourceTitle(url: URL, signal: AbortSignal, redirects = 0): P
 type ResolverOptions = {
     loadTitle?: (url: URL, signal: AbortSignal) => Promise<string | undefined>;
     timeoutMs?: number;
+    pdfTimeoutMs?: number;
     budgetMs?: number;
 };
 
@@ -182,7 +227,8 @@ type ResolverOptions = {
 export function createReferenceTitleResolver({
     loadTitle = fetchSourceTitle,
     timeoutMs = 2000,
-    budgetMs = 6000,
+    pdfTimeoutMs = 5000,
+    budgetMs,
 }: ResolverOptions = {}) {
     const cache = new Map<string, { expires: number; title: Promise<string | undefined> }>();
     const queue: (() => void)[] = [];
@@ -197,7 +243,8 @@ export function createReferenceTitleResolver({
             if (active >= 4) await new Promise<void>((resolve) => queue.push(resolve));
             active++;
             try {
-                const time = Math.min(timeoutMs, deadline - Date.now());
+                const sourceTimeout = /\.pdf$/i.test(url.pathname) ? pdfTimeoutMs : timeoutMs;
+                const time = Math.min(sourceTimeout, deadline - Date.now());
                 if (time <= 0) return;
                 const signal = AbortSignal.timeout(time);
                 // DNS does not accept AbortSignal, so race the whole operation.
@@ -223,11 +270,17 @@ export function createReferenceTitleResolver({
         { pages = [] }: { pages?: readonly SourcePage[] } = {},
     ): Promise<ArticleReference[]> {
         const local = resolveLocalReferenceTitles(references, articleUrl, pages);
-        const deadline = Date.now() + budgetMs;
+        // Complete PDFs take longer than an HTML head. The article shell
+        // already renders while these bounded source lookups stream in.
+        const hasPdf = local.some(({ href }) => /\.pdf$/i.test(sourceUrl(href, articleUrl)?.pathname ?? ''));
+        const deadline = Date.now() + (budgetMs ?? (hasPdf ? 10_000 : 6000));
         let externalCount = 0;
         return Promise.all(local.map(async (reference) => {
             const url = sourceUrl(reference.href, articleUrl);
-            if (!url || localPath(url) !== undefined || externalCount++ >= MAX_ARTICLE_SOURCES) return reference;
+            // Local article titles come from the content index. PDF files
+            // have no page record, so enrich them like external documents.
+            if (!url || (localPath(url) !== undefined && !/\.pdf$/i.test(url.pathname)) ||
+                externalCount++ >= MAX_ARTICLE_SOURCES) return reference;
             const title = await cachedTitle(url, deadline);
             return title ? { ...reference, title } : reference;
         }));

@@ -14,7 +14,7 @@
     "test:newsletter": "node --experimental-strip-types --test tests/newsletter-*.test.mjs tests/article-pipeline.test.mjs",
     "backfill-sparkjoy": "node scripts/backfill-sparkjoy-counts.mjs",
     "test:sparkjoy": "node --experimental-strip-types --test tests/sparkjoy-rate-limit.test.mjs",
-    "test:markdown": "node --experimental-strip-types --test tests/newsletter-cleanup.test.mjs tests/markdown-tables.test.mjs tests/article-references.test.mjs tests/reference-titles.test.mjs tests/reference-layout.test.mjs"
+    "test:markdown": "node --experimental-strip-types --test tests/newsletter-cleanup.test.mjs tests/markdown-tables.test.mjs tests/article-references.test.mjs tests/reference-titles.test.mjs tests/pdf-reference-title.test.mjs tests/reference-layout.test.mjs"
   },
   "dependencies": {
     "@astryxdesign/core": "^0.6.3",
@@ -46,6 +46,7 @@
     "sitemap": "^9.0.1",
     "takumi-js": "^2.14.0",
     "unified": "^11.0.5",
+    "unpdf": "^1.9.1",
     "zod": "^4.6.5"
   },
   "devDependencies": {
