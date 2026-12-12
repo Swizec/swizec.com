@@ -14,7 +14,7 @@
     "test:newsletter": "node --experimental-strip-types --test tests/newsletter-*.test.mjs tests/article-pipeline.test.mjs",
     "backfill-sparkjoy": "node scripts/backfill-sparkjoy-counts.mjs",
     "test:sparkjoy": "node --experimental-strip-types --test tests/sparkjoy-rate-limit.test.mjs",
-    "test:markdown": "node --experimental-strip-types --test tests/newsletter-cleanup.test.mjs tests/markdown-tables.test.mjs"
+    "test:markdown": "node --experimental-strip-types --test tests/newsletter-cleanup.test.mjs tests/markdown-tables.test.mjs tests/article-references.test.mjs tests/reference-titles.test.mjs"
   },
   "dependencies": {
     "@astryxdesign/core": "^0.6.3",
@@ -29,6 +29,7 @@
     "@vitejs/plugin-react": "^6.1.1",
     "@vitejs/plugin-rsc": "^0.5.35",
     "date-fns": "^4.4.0",
+    "entities": "^4.5.0",
     "feed": "^6.0.0",
     "highlight.js": "^11.12.0",
     "lite-youtube-embed": "^0.3.4",

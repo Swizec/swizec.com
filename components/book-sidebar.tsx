@@ -34,16 +34,17 @@ function SidebarBook({ book }: { book: Book }) {
 
 // Site-wide book rail. Shows the latest two books; on pages whose
 // content_upgrade ties to a specific book, shows just that book.
-export function BookSidebar() {
+export function BookSidebar({ embedded = false }: { embedded?: boolean } = {}) {
     const tiedBook = bookForUpgrade(currentPageUpgrade());
     const books = tiedBook ? [tiedBook] : LATEST_BOOKS;
+    const Container = embedded ? 'section' : 'aside';
 
     return (
-        <aside className="book-sidebar" aria-label="Books by Swizec">
+        <Container className="book-sidebar" aria-label="Books by Swizec">
             <h2>{tiedBook ? 'Read the book' : 'Books by Swizec'}</h2>
             {books.map((book) => (
                 <SidebarBook key={book.slug} book={book} />
             ))}
-        </aside>
+        </Container>
     );
 }
