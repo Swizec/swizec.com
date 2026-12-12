@@ -25,8 +25,8 @@ pnpm newsletter:preview pages/blog/my-article/index.mdx
 ```
 
 `pnpm newsletter` runs just newsletter preparation and Kit draft creation. It
-skips image downloading, indexing, committing, and pushing, and also accepts
-`--article pages/blog/my-article/index.mdx`. Any generated images and the
+accepts the same optional article path as `pnpm newsletter:preview` and skips
+image downloading, indexing, committing, and pushing. Any generated images and the
 article's `newsletter-assets.json` still need to be committed and deployed
 before their public image URLs work. Repeated runs reuse an existing broadcast
 without overwriting edits in Kit.
