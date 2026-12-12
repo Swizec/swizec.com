@@ -2,6 +2,7 @@ import { allPages } from "content-collections"
 import { deny, getSegmentParams } from "@timber-js/app/server"
 import type { Metadata } from "@timber-js/app/server"
 import type React from "react"
+import { Suspense } from "react"
 import { metadataFromFrontmatter, dateValue } from "../mdx-metadata"
 import { parseCategories } from "../../lib/categories"
 import { heroUrl } from "../../lib/hero-asset.mjs"
@@ -24,11 +25,14 @@ import { SparkJoy } from "../../components/sparkjoy"
 import { OldPostNote } from "../../components/old-post-note"
 import { parseArchiveFrontmatter } from "../../lib/article-archive"
 import { withArchiveTime } from "../../lib/archive-metadata"
+import { ArticleReferences, ArticleReferenceList, type ArticleReference } from "../../components/article-references"
+import { ResolvedArticleReferenceTitles } from "../../components/article-reference-titles"
+import { resolveLocalReferenceTitles } from "../../lib/reference-titles"
 
-// Vite glob: all MDX in pages/, compiled as ES modules via @mdx-js/rollup (RSC-compatible)
+// Vite glob: all MDX in pages/, compiled as ES modules by Satteri (RSC-compatible).
 const mdxModules = import.meta.glob("/pages/**/*.{mdx,md}")
 
-type MDXModule = { default: React.FC }
+type MDXModule = { default: React.FC; articleReferences?: ArticleReference[] }
 
 function resolvedPath(): string {
   const { slug } = getSegmentParams()
@@ -75,7 +79,7 @@ export default async function Page() {
     return null
   }
 
-  const { default: MDXContent } = (await loadModule()) as MDXModule
+  const { default: MDXContent, articleReferences = [] } = (await loadModule()) as MDXModule
 
   const categories = parseCategories(page.categories)
 
@@ -86,6 +90,7 @@ export default async function Page() {
 
   // URL format matches what index-articles.ts stores: /blog/slug/
   const articleUrl = `/${page._meta.path.replace(/\/index$/, "")}/`
+  const references = resolveLocalReferenceTitles(articleReferences, articleUrl, allPages)
 
   // Listing pages (archive frontmatter): MDX body is the intro copy, the
   // paginated listing is appended, and the time-jump rail replaces books.
@@ -103,6 +108,45 @@ export default async function Page() {
       ? heroLink
       : `${SITE_URL}${heroLink}`
     : `${pageUrl}/opengraph-image.png`
+
+  const articleContent = (
+    <>
+      <h1>{page.title}</h1>
+      {page.subtitle && <p className="article-subtitle">{page.subtitle}</p>}
+      <Byline published={page.published} />
+      {isBlogPost && <OldPostNote published={page.published} />}
+      <MDXContent />
+      {archiveQuery && (
+        <ArticleArchive
+          query={archiveQuery}
+          basePath={basePath}
+          heading={page.archive_heading}
+        />
+      )}
+      {isBlogPost && categories.length > 0 && (
+        <p className="article-categories">
+          Filed under:{" "}
+          {categories.map(({ name, slug }) => (
+            <span key={slug}>
+              <SmartLink href={`/categories/${slug}`}>{name}</SmartLink>
+            </span>
+          ))}
+        </p>
+      )}
+      {isBlogPost && <SparkJoy articleUrl={articleUrl} title={page.title} />}
+      {isBlogPost && (
+        <NewsletterSignup formKey={page.content_upgrade ?? undefined} />
+      )}
+      {isBlogPost && <ArticleReferenceList />}
+      {isBlogPost && <BookPromo upgradeKey={page.content_upgrade ?? undefined} />}
+      {isBlogPost && <RelatedArticles url={articleUrl} />}
+      {isBlogPost && references.length > 0 && (
+        <Suspense fallback={null}>
+          <ResolvedArticleReferenceTitles references={references} articleUrl={articleUrl} />
+        </Suspense>
+      )}
+    </>
+  )
 
   return (
     <>
@@ -130,43 +174,19 @@ export default async function Page() {
         />
       )}
       {path === "about" && <JsonLd item={profilePageJsonLd()} />}
-      <article>
-        <h1>{page.title}</h1>
-        {page.subtitle && <p className="article-subtitle">{page.subtitle}</p>}
-        <Byline published={page.published} />
-        {isBlogPost && <OldPostNote published={page.published} />}
-        <MDXContent />
-        {archiveQuery && (
-          <ArticleArchive
-            query={archiveQuery}
-            basePath={basePath}
-            heading={page.archive_heading}
-          />
-        )}
-        {isBlogPost && categories.length > 0 && (
-          <p className="article-categories">
-            Filed under:{" "}
-            {categories.map(({ name, slug }, i) => (
-              <span key={slug}>
-                <SmartLink href={`/categories/${slug}`}>{name}</SmartLink>
-              </span>
-            ))}
-          </p>
-        )}
-        {isBlogPost && <SparkJoy articleUrl={articleUrl} title={page.title} />}
-        {isBlogPost && (
-          <NewsletterSignup formKey={page.content_upgrade ?? undefined} />
-        )}
-        {isBlogPost && (
-          <BookPromo upgradeKey={page.content_upgrade ?? undefined} />
-        )}
-        {isBlogPost && <RelatedArticles url={articleUrl} />}
-      </article>
-      {/* Listing pages get the time-jump rail; everything else gets books. */}
-      {archiveQuery ? (
-        <ArchiveSidebar query={archiveQuery} basePath={basePath} />
+      {isBlogPost && !archiveQuery ? (
+        <ArticleReferences key={articleUrl} references={references} books={<BookSidebar embedded />}>
+          {articleContent}
+        </ArticleReferences>
       ) : (
-        <BookSidebar />
+        <>
+          <article>{articleContent}</article>
+          {archiveQuery ? (
+            <ArchiveSidebar query={archiveQuery} basePath={basePath} />
+          ) : (
+            <BookSidebar />
+          )}
+        </>
       )}
     </>
   )

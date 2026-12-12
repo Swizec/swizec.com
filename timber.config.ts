@@ -6,6 +6,7 @@ import {
   satteriInlineCodeLang,
   satteriHeadings,
   satteriShiki,
+  satteriArticleReferences,
 } from './mdx-plugins/index.mjs';
 
 const vercelOutputDirectory = new URL('./.vercel/output', import.meta.url).pathname;
@@ -28,7 +29,7 @@ export default {
   // gone by the time it looks for local files.
   mdx: {
     mdastPlugins: [satteriNewsletterCleanup, satteriEmbeds(), satteriStaticFiles(), satteriInlineCodeLang],
-    hastPlugins: [satteriHeadings(), satteriShiki],
+    hastPlugins: [satteriHeadings(), satteriShiki, satteriArticleReferences()],
     // Parse GitHub-flavored Markdown, including article tables.
     features: { gfm: true, frontmatter: true },
   },

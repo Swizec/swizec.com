@@ -69,6 +69,17 @@ image URLs become available after the branch is merged and deployed.
 Run `pnpm test:newsletter` for rendering, asset deployment, pipeline ordering,
 and mocked Kit API tests. `pnpm test:markdown` covers blog/RSS rendering.
 
+Blog links have numbered references: desktop source callouts follow their
+citation lines, pause beneath the book banners, then scroll away as those lines
+leave the screen. The full list also appears below the newsletter signup on every screen size.
+Internal source titles come from the content index; source titles stream in after
+rendering, with bounded requests and an in-memory cache. PDF references use useful
+document metadata or a prominent heading on the first page, including local
+`/pdfs/` links. PDF downloads are limited to 4 MiB and share the source lookup
+deadline. Unavailable titles fall back to the authored link text. Builds do not
+crawl external sources.
+`pnpm test:markdown` also checks reference numbering and source-title resolution.
+
 ## Layout
 
 - `pages/` — all content as MDX (blog posts, standalone pages, collections)
