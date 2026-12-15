@@ -1,8 +1,4 @@
-import { lookup } from 'node:dns/promises';
-import { request as httpRequest, type IncomingMessage } from 'node:http';
-import { request as httpsRequest } from 'node:https';
-import { isIP } from 'node:net';
-import { StringDecoder } from 'node:string_decoder';
+import { guardedFetch } from 'guarded-fetch';
 import { decodeHTML } from 'entities';
 import { extractPdfReferenceTitle } from './pdf-reference-title.ts';
 
@@ -23,6 +19,7 @@ function sourceUrl(href: string, articleUrl: string): URL | undefined {
         const url = new URL(href, new URL(articleUrl, SITE_URL));
         if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password) return;
         if (url.port && url.port !== '80' && url.port !== '443') return;
+        if (!/[.:]/.test(url.hostname) || /\.(?:test|invalid)\.?$/i.test(url.hostname)) return;
         return url;
     } catch {
         return;
@@ -63,25 +60,6 @@ export function resolveLocalReferenceTitles(
     });
 }
 
-// These sources come from authored articles, but redirects and DNS still
-// need checking. Requests pin a validated IPv4 address; IPv6-only hosts
-// safely retain the authored title rather than broadening network access.
-export function isPublicSourceAddress(address: string): boolean {
-    if (isIP(address) !== 4) return false;
-    const [a, b, c] = address.split('.').map(Number);
-    return !(
-        a === 0 || a === 10 || a === 127 || a >= 224 ||
-        (a === 100 && b >= 64 && b <= 127) ||
-        (a === 169 && b === 254) ||
-        (a === 172 && b >= 16 && b <= 31) ||
-        (a === 192 && b === 168) ||
-        (a === 192 && b === 0 && (c === 0 || c === 2)) ||
-        (a === 198 && (b === 18 || b === 19)) ||
-        (a === 198 && b === 51 && c === 100) ||
-        (a === 203 && b === 0 && c === 113)
-    );
-}
-
 function cleanTitle(value: string): string | undefined {
     const title = decodeHTML(value).replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim();
     // Reject generic bot challenges so they don't replace useful authored text.
@@ -108,113 +86,67 @@ export function extractSourceTitle(html: string): string | undefined {
     return title ? cleanTitle(title) : undefined;
 }
 
-async function publicAddress(url: URL): Promise<string | undefined> {
-    const hostname = url.hostname.toLowerCase();
-    if (!hostname.includes('.') || /\.(?:localhost|local|internal|test|invalid)$/.test(hostname)) return;
-    if (isIP(hostname)) return isPublicSourceAddress(hostname) ? hostname : undefined;
-    const addresses = await lookup(hostname, { all: true, family: 4 });
-    // Reject mixed public/private DNS answers as well as private literals.
-    return addresses.length && addresses.every(({ address }) => isPublicSourceAddress(address))
-        ? addresses[0].address : undefined;
-}
-
-// PDF metadata can live at the end of the file or in compressed objects, so
-// read a bounded complete document instead of scanning its first few bytes.
-export function readSourceTitleResponse(
-    response: IncomingMessage,
-    url: URL,
-    signal: AbortSignal,
-): Promise<string | undefined> {
-    const contentType = response.headers['content-type'] ?? '';
+async function readSourceTitleResponse(response: Response, url: URL, signal: AbortSignal) {
+    const contentType = response.headers.get('content-type') ?? '';
     const isPdf = /^application\/(?:pdf|x-pdf)\b/i.test(contentType)
         || (/^application\/octet-stream\b/i.test(contentType) && /\.pdf$/i.test(url.pathname));
-    if (signal.aborted || (response.statusCode ?? 500) >= 400 ||
-        (!isPdf && !/^text\/html\b|^application\/xhtml\+xml\b/i.test(contentType)) ||
-        (isPdf && Number(response.headers['content-length']) > MAX_PDF_BYTES)) {
-        response.destroy();
-        return Promise.resolve(undefined);
+    const isHtml = /^(?:text\/html|application\/xhtml\+xml)\b/i.test(contentType);
+    if (!response.ok || !response.body || signal.aborted || (!isPdf && !isHtml)
+        || (isPdf && Number(response.headers.get('content-length')) > MAX_PDF_BYTES)) {
+        await response.body?.cancel();
+        return;
     }
 
-    return new Promise((resolve) => {
-        const decoder = new StringDecoder('utf8');
+    // Leaving the stream early cancels the download. PDFs need the whole
+    // document, but an HTML title only needs the head, even on a huge page.
+    let bytes = 0;
+    if (isPdf) {
         const chunks: Uint8Array[] = [];
-        let html = '';
-        let bytes = 0;
-        let settled = false;
-        const finish = (title?: string) => {
-            if (settled) return;
-            settled = true;
-            signal.removeEventListener('abort', abort);
-            resolve(title);
-        };
-        const abort = () => { finish(); response.destroy(); };
-        signal.addEventListener('abort', abort, { once: true });
-        response.on('data', (chunk: Buffer) => {
-            if (settled) return;
-            if (isPdf) {
-                bytes += chunk.length;
-                if (bytes > MAX_PDF_BYTES) { abort(); return; }
-                chunks.push(new Uint8Array(chunk));
-                return;
-            }
-            const remaining = MAX_RESPONSE_BYTES - bytes;
-            html += decoder.write(chunk.subarray(0, remaining));
-            bytes += Math.min(chunk.length, remaining);
-            if (bytes >= MAX_RESPONSE_BYTES || /<\/head\s*>/i.test(html)) {
-                finish(extractSourceTitle(html));
-                response.destroy();
-            }
-        });
-        response.on('end', () => {
-            if (settled) return;
-            if (isPdf) {
-                void extractPdfReferenceTitle(new Uint8Array(Buffer.concat(chunks)), signal)
-                    .then((title) => finish(signal.aborted ? undefined : title), () => finish());
-            } else {
-                finish(extractSourceTitle(html + decoder.end()));
-            }
-        });
-        response.on('aborted', () => finish());
-        response.on('error', () => finish());
-    });
+        for await (const chunk of response.body) {
+            bytes += chunk.byteLength;
+            if (bytes > MAX_PDF_BYTES) return;
+            chunks.push(chunk);
+        }
+        return extractPdfReferenceTitle(new Uint8Array(Buffer.concat(chunks)), signal);
+    }
+
+    const decoder = new TextDecoder();
+    let html = '';
+    for await (const chunk of response.body) {
+        html += decoder.decode(chunk.subarray(0, MAX_RESPONSE_BYTES - bytes), { stream: true });
+        bytes += chunk.byteLength;
+        if (bytes >= MAX_RESPONSE_BYTES || /<\/head\s*>/i.test(html)) break;
+    }
+    return extractSourceTitle(html + decoder.decode());
 }
 
-async function fetchSourceTitle(url: URL, signal: AbortSignal, redirects = 0): Promise<string | undefined> {
-    if (signal.aborted || redirects > 3 || !sourceUrl(url.href, '/')) return;
-    const address = await publicAddress(url);
-    if (!address || signal.aborted) return;
-
-    return new Promise((resolve) => {
-        const request = url.protocol === 'https:' ? httpsRequest : httpRequest;
-        // Connect to the checked address while keeping the original host for
-        // HTTP virtual hosting and TLS certificate validation/SNI.
-        const pinned = new URL(url.href);
-        pinned.hostname = address;
-        const options = {
+async function fetchSourceTitle(url: URL, signal: AbortSignal, fetch?: typeof globalThis.fetch) {
+    // Apply the site's port and credential policy to each redirect. The
+    // library checks DNS and the connection address on every request.
+    for (let hop = 0; hop <= 3; hop++) {
+        const response = await guardedFetch(url, {
             signal,
-            servername: url.hostname,
+            fetch,
+            redirect: 'manual',
             headers: {
-                Host: url.host,
                 Accept: 'text/html,application/xhtml+xml,application/pdf',
                 'Accept-Encoding': 'identity',
                 'User-Agent': 'SwizecSourceReferences/1.0 (+https://swizec.com)',
             },
-        };
-        const req = request(pinned, options, (response) => {
-            if ([301, 302, 303, 307, 308].includes(response.statusCode ?? 0)) {
-                response.destroy();
-                const next = response.headers.location && sourceUrl(response.headers.location, url.href);
-                resolve(next ? fetchSourceTitle(next, signal, redirects + 1).catch(() => undefined) : undefined);
-                return;
-            }
-            resolve(readSourceTitleResponse(response, url, signal));
         });
-        req.on('error', () => resolve(undefined));
-        req.end();
-    });
+        if (![301, 302, 303, 307, 308].includes(response.status)) {
+            return readSourceTitleResponse(response, url, signal);
+        }
+        await response.body?.cancel();
+        const location = response.headers.get('location');
+        const next = location && sourceUrl(location, url.href);
+        if (!next) return;
+        url = next;
+    }
 }
 
 type ResolverOptions = {
+    fetch?: typeof globalThis.fetch;
     loadTitle?: (url: URL, signal: AbortSignal) => Promise<string | undefined>;
     timeoutMs?: number;
     pdfTimeoutMs?: number;
@@ -225,7 +157,8 @@ type ResolverOptions = {
 // memory across articles. Failures are cached briefly; successful metadata
 // lasts a day. In-flight promises coalesce repeated sources across pages.
 export function createReferenceTitleResolver({
-    loadTitle = fetchSourceTitle,
+    fetch,
+    loadTitle = (url, signal) => fetchSourceTitle(url, signal, fetch),
     timeoutMs = 2000,
     pdfTimeoutMs = 5000,
     budgetMs,
@@ -247,7 +180,7 @@ export function createReferenceTitleResolver({
                 const time = Math.min(sourceTimeout, deadline - Date.now());
                 if (time <= 0) return;
                 const signal = AbortSignal.timeout(time);
-                // DNS does not accept AbortSignal, so race the whole operation.
+                // The article deadline also covers parsing and custom title loaders.
                 return await Promise.race([
                     loadTitle(url, signal).catch(() => undefined),
                     new Promise<undefined>((resolve) => signal.addEventListener('abort', () => resolve(undefined), { once: true })),

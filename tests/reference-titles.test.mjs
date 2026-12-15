@@ -1,12 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { PassThrough } from 'node:stream';
+import { setTimeout as delay } from 'node:timers/promises';
 import { createReferencePdf } from './helpers/reference-pdf.mjs';
 import {
     createReferenceTitleResolver,
     extractSourceTitle,
-    isPublicSourceAddress,
-    readSourceTitleResponse,
     resolveLocalReferenceTitles,
 } from '../lib/reference-titles.ts';
 
@@ -46,16 +44,47 @@ test('source titles prefer Open Graph, decode entities, and ignore scripts and b
     assert.equal(extractSourceTitle('<body><title>Body only</title></body>'), undefined);
 });
 
-test('private, loopback, multicast, metadata-service, and reserved addresses are rejected', () => {
-    for (const address of [
+// A public IP literal keeps these tests offline while still running the
+// library's real URL checks. Only the final HTTP transport is stubbed.
+const origin = 'https://93.184.215.14';
+async function titleFrom(fetch, path = '/article', options = {}) {
+    const resolve = createReferenceTitleResolver({ fetch, ...options });
+    const [source] = await resolve([reference(origin + path)], '/blog/test/');
+    return source.title;
+}
+
+test('blocked destinations never reach the transport and retain authored titles', async () => {
+    const calls = [];
+    const resolve = createReferenceTitleResolver({
+        fetch: async (url) => { calls.push(url); return new Response('unexpected'); },
+    });
+    const refs = [
         '127.0.0.1', '0.0.0.0', '10.1.2.3', '172.16.0.1', '172.31.255.255',
         '192.168.0.1', '169.254.169.254', '100.100.100.200', '224.0.0.1',
         '192.0.2.1', '198.51.100.10', '203.0.113.1', '198.18.0.1',
-        '::1', '::ffff:127.0.0.1', 'fc00::1', 'not-an-ip',
-    ]) assert.equal(isPublicSourceAddress(address), false, address);
-    assert.equal(isPublicSourceAddress('93.184.215.14'), true);
-    assert.equal(isPublicSourceAddress('172.15.0.1'), true);
-    assert.equal(isPublicSourceAddress('172.32.0.1'), true);
+        '[::1]', '[::ffff:127.0.0.1]', '[fc00::1]', 'localhost', 'no-such-host.invalid',
+    ].map(host => reference(`https://${host}/`));
+    assert.deepEqual(await resolve(refs, '/blog/test/'), refs);
+    assert.deepEqual(calls, []);
+});
+
+test('each redirect must pass the source URL policy and guarded address checks', async () => {
+    for (const location of ['https://127.0.0.1/', origin + ':8080/', 'https://user@93.184.215.14/']) {
+        const calls = [];
+        const title = await titleFrom(async (url) => {
+            calls.push(url);
+            return Response.redirect(location);
+        });
+        assert.equal(title, 'Authored link text');
+        assert.deepEqual(calls, [origin + '/article']);
+    }
+    let attempts = 0;
+    const title = await titleFrom(async () => {
+        attempts++;
+        return new Response(null, { status: 302, headers: { location: '/next' } });
+    });
+    assert.equal(attempts, 4);
+    assert.equal(title, 'Authored link text');
 });
 
 test('remote enrichment coalesces URLs across fragments and requests, preserves fallback, and skips local links', async () => {
@@ -102,54 +131,67 @@ test('local PDF sources are enriched while ordinary local pages still avoid netw
     assert.equal(resolved[2].title, 'Authored link text');
 });
 
-const sourceResponse = (headers, statusCode = 200) => Object.assign(new PassThrough(), { headers, statusCode });
-const responseTitle = (response, signal = new AbortController().signal, href = 'https://example.com/paper.pdf') =>
-    readSourceTitleResponse(response, new URL(href), signal);
+// Leave the stream open so the test can verify the reader cancels it.
+function openResponse(headers, chunks = [], status = 200) {
+    let cancelled = false;
+    const body = new ReadableStream({
+        start(controller) { for (const chunk of chunks) controller.enqueue(chunk); },
+        cancel() { cancelled = true; },
+    });
+    return { response: new Response(body, { headers, status }), cancelled: () => cancelled };
+}
 
-test('source responses still read HTML titles and reject non-document or failed responses', async () => {
-    const html = sourceResponse({ 'content-type': 'text/html; charset=utf-8' });
-    const title = responseTitle(html);
-    html.end('<head><title>Source title</title></head><body>Article</body>');
-    assert.equal(await title, 'Source title');
-    for (const response of [
-        sourceResponse({ 'content-type': 'image/png' }),
-        sourceResponse({ 'content-type': 'application/pdf' }, 404),
+test('HTML reads stop at the head or byte cap and handle split UTF-8 characters', async () => {
+    const html = Buffer.from('<head><title>Café</title></head>');
+    const split = html.indexOf('é') + 1;
+    const page = openResponse({ 'content-type': 'text/html', 'content-length': '1000000' },
+        [html.subarray(0, split), html.subarray(split)]);
+    assert.equal(await titleFrom(async () => page.response), 'Café');
+    assert.ok(page.cancelled());
+
+    const long = openResponse({ 'content-type': 'application/xhtml+xml' },
+        [Buffer.from(' '.repeat(256 * 1024) + '<title>Too late</title>')]);
+    assert.equal(await titleFrom(async () => long.response), 'Authored link text');
+    assert.ok(long.cancelled());
+});
+
+test('non-documents, failed requests and oversized PDF downloads stop immediately', async () => {
+    for (const source of [
+        openResponse({ 'content-type': 'image/png' }),
+        openResponse({ 'content-type': 'application/pdf' }, [], 404),
+        openResponse({ 'content-type': 'application/pdf', 'content-length': String(5 * 1024 * 1024) }),
+        openResponse({ 'content-type': 'application/pdf' }, [Buffer.alloc(4 * 1024 * 1024), Buffer.alloc(1)]),
     ]) {
-        assert.equal(await responseTitle(response), undefined);
-        assert.equal(response.destroyed, true);
+        assert.equal(await titleFrom(async () => source.response), 'Authored link text');
+        assert.ok(source.cancelled());
     }
 });
 
-test('PDF downloads obey declared and streamed size limits and cancellation', async () => {
-    const oversized = sourceResponse({ 'content-type': 'application/pdf', 'content-length': String(5 * 1024 * 1024) });
-    assert.equal(await responseTitle(oversized), undefined);
-    assert.equal(oversized.destroyed, true);
-
-    const streamed = sourceResponse({ 'content-type': 'application/pdf' });
-    const result = responseTitle(streamed);
-    streamed.end(Buffer.alloc(4 * 1024 * 1024 + 1));
-    assert.equal(await result, undefined);
-    assert.equal(streamed.destroyed, true);
-
-    const controller = new AbortController();
-    const slow = sourceResponse({ 'content-type': 'application/pdf' });
-    const cancelled = responseTitle(slow, controller.signal);
-    slow.write('%PDF-1.7');
-    controller.abort();
-    assert.equal(await cancelled, undefined);
-    assert.equal(slow.destroyed, true);
+test('a stalled PDF stream receives the deadline signal after headers arrive', async () => {
+    let requestSignal;
+    const title = await titleFrom(async (_url, { signal }) => {
+        requestSignal = signal;
+        return new Response(new ReadableStream({
+            async start(controller) {
+                controller.enqueue(Buffer.from('%PDF-1.7'));
+                await delay(1000, undefined, { signal });
+                controller.close();
+            },
+        }), { headers: { 'content-type': 'application/pdf' } });
+    }, '/paper.pdf', { pdfTimeoutMs: 30 });
+    assert.equal(title, 'Authored link text');
+    assert.equal(requestSignal.aborted, true);
 });
 
-test('PDF responses read document titles by MIME type, with binary downloads supported for PDF paths', async () => {
-    for (const [contentType, href] of [
-        ['application/pdf', 'https://example.com/download?id=123'],
-        ['application/octet-stream', 'https://example.com/paper.PDF?download=1'],
-    ]) {
-        const response = sourceResponse({ 'content-type': contentType });
-        const result = responseTitle(response, new AbortController().signal, href);
-        response.end(createReferencePdf({ title: 'The original paper title' }));
-        assert.equal(await result, 'The original paper title');
-    }
+test('PDF titles use the MIME type or the final binary download path after redirects', async () => {
+    const pdf = createReferencePdf({ title: 'The original paper title' });
+    const response = type => new Response(pdf, { headers: { 'content-type': type } });
+    assert.equal(await titleFrom(async () => response('application/pdf')), 'The original paper title');
+    const redirect = openResponse({ location: '/paper.PDF?download=1' }, [], 302);
+    const title = await titleFrom(async url => url === origin + '/article'
+        ? redirect.response : response('application/octet-stream'));
+    assert.equal(title, 'The original paper title');
+    assert.ok(redirect.cancelled());
 });
 
 test('remote metadata has a global concurrency bound and a deadline, leaving slow sources readable', async () => {
@@ -183,10 +225,7 @@ test('PDFs have additional download time while sharing the article deadline', as
         timeoutMs: 10,
         pdfTimeoutMs: 100,
         budgetMs: 80,
-        loadTitle: async () => {
-            await new Promise((done) => setTimeout(done, 30));
-            return 'Document title';
-        },
+        loadTitle: () => delay(30, 'Document title'),
     });
     const [html, pdf] = await resolve([
         reference('https://example.com/page'),
@@ -198,7 +237,7 @@ test('PDFs have additional download time while sharing the article deadline', as
     const deadline = createReferenceTitleResolver({
         pdfTimeoutMs: 100,
         budgetMs: 10,
-        loadTitle: async () => { await new Promise((done) => setTimeout(done, 30)); return 'Too late'; },
+        loadTitle: () => delay(30, 'Too late'),
     });
     const [expired] = await deadline([reference('https://example.com/paper.pdf')], '/blog/test/');
     assert.equal(expired.title, 'Authored link text');
