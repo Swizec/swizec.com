@@ -65,6 +65,7 @@ export function satteriArticleReferences() {
 
     const baseUrl = `https://swizec.com/${articlePath.replace(/\/index$/, '')}/`;
     const references = [];
+    const citations = [];
     const byUrl = new Map();
 
     function visit(node, ctx) {
@@ -74,10 +75,11 @@ export function satteriArticleReferences() {
       for (let parent = ctx.parent(node); parent; parent = ctx.parent(parent)) {
         if (nonProse(parent)) return;
       }
-      // Spreads and computed attributes could override the destination or class.
+      // Leave spreads and JSX expressions intact. Only static attributes
+      // can be converted to ordinary anchor properties.
       if (jsx(node) && node.attributes.some((attribute) =>
         attribute.type !== 'mdxJsxAttribute'
-        || (attribute.name === 'className' && typeof attribute.value !== 'string')
+        || (attribute.value != null && typeof attribute.value !== 'string')
       )) return;
 
       const text = ctx.textContent(node).replace(/\s+/g, ' ').trim();
@@ -93,6 +95,8 @@ export function satteriArticleReferences() {
         references.push(reference);
         byUrl.set(url, reference);
       }
+      // The sidebar needs every occurrence, the footer only unique sources.
+      citations.push(reference.number);
 
       const children = [
         element('span', 'article-reference-text', [...node.children]),
@@ -100,21 +104,15 @@ export function satteriArticleReferences() {
       ];
       const classes = [...classNames(node), 'article-reference-link'].filter(Boolean).join(' ');
 
-      if (jsx(node)) {
-        return {
-          ...node,
-          attributes: [
-            ...node.attributes.filter((attribute) => !['className', 'data-reference-number'].includes(attribute.name)),
-            { type: 'mdxJsxAttribute', name: 'className', value: classes },
-            { type: 'mdxJsxAttribute', name: 'data-reference-number', value: String(reference.number) },
-          ],
-          children,
-        };
-      }
-
+      // Satteri only routes HAST elements through the MDX component map.
+      // Normalize explicit <a> tags so they use the same link as Markdown.
+      const properties = jsx(node)
+        ? Object.fromEntries(node.attributes.map(({ name, value }) => [name, value ?? true]))
+        : node.properties;
       return {
-        ...node,
-        properties: { ...node.properties, className: classes, 'data-reference-number': reference.number },
+        type: 'element',
+        tagName: 'a',
+        properties: { ...properties, className: classes, 'data-reference-number': reference.number },
         children,
       };
     }
@@ -126,6 +124,7 @@ export function satteriArticleReferences() {
       mdxJsxFlowElement: { filter: ['a'], visit },
       after(root, ctx) {
         ctx.appendChild(root, esm(`export const articleReferences = ${JSON.stringify(references)};`));
+        ctx.appendChild(root, esm(`export const articleCitations = ${JSON.stringify(citations)};`));
       },
     });
   };

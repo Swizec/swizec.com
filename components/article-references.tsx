@@ -2,43 +2,82 @@
 
 import {
   createContext,
+  Suspense,
+  use,
   useContext,
   useEffect,
   useRef,
   useState,
-  type RefObject,
+  type ComponentProps,
   type ReactNode,
+  type RefObject,
 } from "react"
 import { SmartLink } from "./link"
 import { layoutReferenceCallouts } from "../lib/reference-layout"
+import type { ArticleReference } from "../lib/reference-titles"
 
-export type ArticleReference = { number: number; href: string; title: string }
-
+type Highlight = { number: number; preview: boolean }
 type ReferenceContext = {
   references: ArticleReference[]
+  titles: Promise<string[]>
   articleRef: RefObject<HTMLElement | null>
-  active: number | null
-  hover: (number: number | null) => void
-  focus: (number: number | null) => void
-  updateTitles: (references: ArticleReference[]) => void
+  active: Highlight | null
+  hover: (highlight: Highlight | null) => void
+  focus: (highlight: Highlight | null) => void
 }
 
 const References = createContext<ReferenceContext | null>(null)
 
-function sourceAddress(href: string) {
-  return href.replace(/^https?:\/\//, "").replace(/^www\./, "")
+// Both the MDX anchor and its matching sources use the same hover/focus state.
+export function ReferenceLink({
+  number, preview = true, className, ...props
+}: ComponentProps<typeof SmartLink> & { number: number; preview?: boolean }) {
+  const context = useContext(References)
+  if (!context) return <SmartLink className={className} {...props} />
+  const { active, hover, focus } = context
+  const highlight = { number, preview }
+  return (
+    <SmartLink
+      {...props}
+      className={active?.number === number ? `${className} is-active` : className}
+      onMouseEnter={() => hover(highlight)}
+      onMouseLeave={() => hover(null)}
+      onFocus={() => focus(highlight)}
+      onBlur={() => focus(null)}
+    />
+  )
 }
 
-export function ArticleReferenceList({ variant = "footer" }: { variant?: "footer" | "sidebar" }) {
-  const context = useContext(References)
-  if (!context || context.references.length === 0) return null
-  if (variant === "sidebar") return <ArticleReferenceWell />
+// All copies of a title read the same server promise. Only the text suspends,
+// so neither the anchor nor its focus is replaced as metadata arrives.
+function SourceTitle({ number }: { number: number }) {
+  const { titles } = useContext(References)!
+  return use(titles)[number - 1]
+}
 
+function ReferenceSource({ reference, preview = false }: { reference: ArticleReference; preview?: boolean }) {
+  const { href, number, title } = reference
+  return (
+    <ReferenceLink href={href} number={number} preview={preview} className="article-reference-source">
+      <span className="article-reference-number">[{number}]</span>
+      <span className="article-reference-details">
+        <span className="article-reference-title">
+          <Suspense fallback={title}><SourceTitle number={number} /></Suspense>
+        </span>
+        <span className="article-reference-url">{href.replace(/^https?:\/\//, "").replace(/^www\./, "")}</span>
+      </span>
+    </ReferenceLink>
+  )
+}
+
+export function ArticleReferenceList() {
+  const context = useContext(References)
+  if (!context?.references.length) return null
   return (
     <section id="article-references" className="article-references article-references-footer" aria-label="Article references">
       <h2>References</h2>
       <ol>
-        {context.references.map((reference) => (
+        {context.references.map(reference => (
           <li key={reference.number} data-source-number={reference.number}>
             <ReferenceSource reference={reference} />
           </li>
@@ -48,254 +87,122 @@ export function ArticleReferenceList({ variant = "footer" }: { variant?: "footer
   )
 }
 
-function ReferenceSource({ reference }: { reference: ArticleReference }) {
-  const { active, hover, focus } = useContext(References)!
-  return (
-    <SmartLink
-      href={reference.href}
-      className={`article-reference-source${active === reference.number ? " is-active" : ""}`}
-      onMouseEnter={() => hover(reference.number)}
-      onMouseLeave={() => hover(null)}
-      onFocus={() => focus(reference.number)}
-      onBlur={() => focus(null)}
-    >
-      <span className="article-reference-number">[{reference.number}]</span>
-      <span className="article-reference-details">
-        <span className="article-reference-title">{reference.title}</span>
-        <span className="article-reference-url">{sourceAddress(reference.href)}</span>
-      </span>
-    </SmartLink>
-  )
-}
-
-type Citation = { id: number; link: HTMLAnchorElement; reference: ArticleReference }
-
-function ArticleReferenceWell() {
+function ArticleReferenceWell({ citations }: { citations: number[] }) {
   const { articleRef, references, active } = useContext(References)!
-  const [citations, setCitations] = useState<Citation[]>([])
-  const [inspectionId, setInspectionId] = useState<number | null>(null)
   const listRef = useRef<HTMLOListElement>(null)
-  const inspectionRef = useRef<HTMLDivElement>(null)
-  const inspectedCitationRef = useRef<number | null>(null)
-  const scheduleRef = useRef<() => void>(() => {})
-
-  useEffect(() => {
-    const links = articleRef.current?.querySelectorAll<HTMLAnchorElement>("a[data-reference-number]") ?? []
-    const byNumber = new Map(references.map((reference) => [reference.number, reference]))
-    // Each occurrence gets its own attached callout, even when two links
-    // share a reference number. The footer lists each destination once.
-    setCitations([...links].flatMap((link, id) => {
-      const reference = byNumber.get(Number(link.dataset.referenceNumber))
-      return reference ? [{ id, link, reference }] : []
-    }))
-  }, [articleRef, references])
 
   useEffect(() => {
     const article = articleRef.current
     const list = listRef.current
     if (!article || !list) return
-    const rows = [...list.querySelectorAll<HTMLElement>("[data-citation-id]")]
-    const inspection = inspectionRef.current
-    const header = document.querySelector<HTMLElement>(".site-header")
+    const clearArea = list.parentElement!
+    const rows = Array.from(list.children) as HTMLLIElement[]
+    const texts = article.querySelectorAll<HTMLElement>(".article-reference-link .article-reference-text")
     const desktop = window.matchMedia("(min-width: 961px)")
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)")
-    let frame = 0
-    let dismissTimer: ReturnType<typeof setTimeout> | undefined
-    const showInspection = (id: number | null) => {
-      clearTimeout(dismissTimer)
-      dismissTimer = undefined
-      inspectedCitationRef.current = id
-      setInspectionId((previous) => previous === id ? previous : id)
-    }
 
-    const position = () => {
-      frame = 0
+    // The article and sticky well can move independently at both ends of
+    // the page. Scrolling only moves the list, never lays out its rows.
+    const align = () => {
+      const offset = article.getBoundingClientRect().top - clearArea.getBoundingClientRect().top
+      list.style.transform = `translateY(${offset}px)`
+    }
+    const measure = () => {
       if (!desktop.matches) return
-      const rail = list.getBoundingClientRect()
-      const viewportTop = Math.max(0, header?.getBoundingClientRect().bottom ?? 0)
-      const measurements = citations.map(({ id, link }, index) => {
-        // A wrapping link's final line contains the reference marker. Using
-        // its last text rectangle also gives us the actual line's bottom.
-        const text = link.querySelector(".article-reference-text") ?? link
-        const lines = text.getClientRects()
-        const line = lines[lines.length - 1] ?? link.getBoundingClientRect()
-        return { id, top: line.top, bottom: line.bottom, height: rows[index]?.getBoundingClientRect().height ?? 0 }
-      })
-      const viewportBottom = Math.min(window.innerHeight, rail.bottom)
-      const positions = layoutReferenceCallouts(measurements, {
-        railTop: rail.top,
-        viewportBottom,
-      })
-      // Ease into the bottom of the well, then disappear quickly once
-      // clipping starts beneath the books. Tie the fade to scroll position
-      // so reversing direction never leaves a delayed animation behind.
-      const entryDistance = Math.min(120, Math.max(1, rail.height / 3))
-      const opacities = positions.map(({ top, clipTop }, index) => {
-        if (reducedMotion.matches) return 1
-        const entry = Math.max(0, Math.min(1, (viewportBottom - top - clipTop) / entryDistance))
-        const exitDistance = Math.min(28, Math.max(1, measurements[index].height))
-        const exit = Math.max(0, 1 - clipTop / exitDistance)
-        return entry * entry * (3 - 2 * entry) * exit * exit
-      })
+      const origin = article.getBoundingClientRect().top
+      const positions = layoutReferenceCallouts(rows.map((row, id) => {
+        // Use the final line of a wrapping citation.
+        const lines = texts[id].getClientRects()
+        const line = lines[lines.length - 1] ?? texts[id].getBoundingClientRect()
+        return { top: line.top - origin, height: row.getBoundingClientRect().height }
+      }))
+      positions.forEach((top, id) => { rows[id].style.top = `${top}px` })
+      align()
+      list.style.visibility = "visible"
+    }
+    const resize = new ResizeObserver(measure)
+    // A masked link can still receive keyboard focus. Only include fully
+    // visible cards in the tab order and show a preview for clipped sources.
+    const visibility = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        const clear = entry.intersectionRatio >= 1
+        entry.target.toggleAttribute("data-clear", clear)
+        entry.target.querySelector("a")!.tabIndex = clear ? 0 : -1
+      }
+    }, { root: clearArea, threshold: 1 })
 
-      // Inspect a faded or clipped citation in a fixed preview. Highlighting
-      // must never repack the stack beneath the pointer and retrigger hover.
-      const inline = citations.find(({ link }) => link.matches(":hover"))
-        ?? citations.find(({ link }) => link.matches(":focus"))
-      const focusedRow = rows.find((row) => row.matches(":focus-within"))
-      const inspectionHasPointer = inspection?.matches(":hover, :focus-within")
-      const inspectedId = inline?.id
-        ?? (inspectionHasPointer ? inspectedCitationRef.current : undefined)
-        ?? (focusedRow ? Number(focusedRow.dataset.citationId) : undefined)
-      const index = citations.findIndex(({ id }) => id === inspectedId)
-      const card = positions[index]
-      const line = measurements[index]
-      const obscured = card && line && (
-        card.clipTop > 0 || card.top < rail.top || card.top + line.height > viewportBottom || opacities[index] < 1
-      )
-      const nextInspection = obscured && line.bottom > viewportTop && line.top < window.innerHeight
-        ? inspectedId ?? null
-        : null
-
-      // Keep scroll geometry out of React state. Read rectangles first,
-      // then update transforms together once per animation frame.
-      positions.forEach(({ top, visible, clipTop }, index) => {
-        const row = rows[index]
-        if (!row) return
-        const opacity = opacities[index]
-        row.style.transform = `translateY(${top - rail.top}px)`
-        row.style.clipPath = `inset(${clipTop}px 0 0)`
-        row.style.opacity = String(opacity)
-        row.dataset.visible = String(visible && opacity > 0)
-      })
-      if (nextInspection !== null) {
-        showInspection(nextInspection)
-      } else if (inspectedCitationRef.current !== null) {
-        const previousLine = measurements.find(({ id }) => id === inspectedCitationRef.current)
-        if (inline || focusedRow || !previousLine || previousLine.bottom <= viewportTop || previousLine.top >= window.innerHeight) {
-          showInspection(null)
-        } else if (dismissTimer === undefined) {
-          // Give the pointer time to cross the gutter and reach the source.
-          dismissTimer = setTimeout(() => showInspection(null), 250)
-        }
+    const observe = () => {
+      if (desktop.matches) {
+        for (const element of [article, clearArea, ...rows]) resize.observe(element)
+        rows.forEach(row => visibility.observe(row))
+        window.addEventListener("scroll", align, { passive: true })
+      } else {
+        disconnect()
       }
     }
-    const schedule = () => { if (!frame) frame = requestAnimationFrame(position) }
-    scheduleRef.current = schedule
-    position()
-    window.addEventListener("scroll", schedule, { passive: true })
-    window.addEventListener("resize", schedule)
-    desktop.addEventListener("change", schedule)
-    reducedMotion.addEventListener("change", schedule)
-    // Repeated citations can share a number, so their focus/hover can move
-    // without changing the shared highlight state.
-    const interactionEvents = ["mouseover", "mouseout", "focusin", "focusout"]
-    for (const target of [article, list, inspection]) {
-      if (!target) continue
-      for (const event of interactionEvents) target.addEventListener(event, schedule)
-    }
-    const resize = new ResizeObserver(schedule)
-    for (const element of [article, list, ...rows]) resize.observe(element)
-
-    return () => {
-      scheduleRef.current = () => {}
-      cancelAnimationFrame(frame)
-      clearTimeout(dismissTimer)
+    function disconnect() {
       resize.disconnect()
-      window.removeEventListener("scroll", schedule)
-      window.removeEventListener("resize", schedule)
-      desktop.removeEventListener("change", schedule)
-      reducedMotion.removeEventListener("change", schedule)
-      for (const target of [article, list, inspection]) {
-        if (!target) continue
-        for (const event of interactionEvents) target.removeEventListener(event, schedule)
-      }
+      visibility.disconnect()
+      window.removeEventListener("scroll", align)
+    }
+    observe()
+    desktop.addEventListener("change", observe)
+    return () => {
+      desktop.removeEventListener("change", observe)
+      disconnect()
     }
   }, [articleRef, citations])
 
-  useEffect(() => { scheduleRef.current() }, [active])
-
-  const inspected = citations.find(({ id }) => id === inspectionId)
-
+  const inspected = active?.preview && references[active.number - 1]
   return (
     <section className="article-references article-references-desktop" aria-label="Article references">
       <h2>References</h2>
       <div className="article-reference-stage">
-        <ol ref={listRef}>
-          {citations.map(({ id, reference }) => (
-            <li key={id} data-citation-id={id} data-source-number={reference.number}>
-              <ReferenceSource reference={reference} />
-            </li>
-          ))}
-        </ol>
-        <div ref={inspectionRef} className="article-reference-inspection" hidden={!inspected}>
-          {inspected && <ReferenceSource reference={inspected.reference} />}
+        <div className="article-reference-viewport">
+          <div className="article-reference-clear-area">
+            <ol ref={listRef}>
+              {citations.map((number, id) => (
+                <li key={id} data-citation-id={id} data-source-number={number}>
+                  <ReferenceSource reference={references[number - 1]} />
+                </li>
+              ))}
+            </ol>
+          </div>
         </div>
+        {inspected && (
+          <div className="article-reference-inspection">
+            <ReferenceSource reference={inspected} preview />
+          </div>
+        )}
       </div>
     </section>
   )
 }
 
-// Mounted by a streamed server component after source metadata resolves.
-// The article and its links are usable while remote websites respond.
-export function ArticleReferenceTitles({ references }: { references: ArticleReference[] }) {
-  const updateTitles = useContext(References)?.updateTitles
-  useEffect(() => { updateTitles?.(references) }, [references, updateTitles])
-  return null
-}
-
 export function ArticleReferences({
-  references: initialReferences,
-  books,
-  children,
+  references, citations, titles, books, children,
 }: {
   references: ArticleReference[]
+  citations: number[]
+  titles: Promise<string[]>
   books: ReactNode
   children: ReactNode
 }) {
-  const [references, updateTitles] = useState(initialReferences)
-  const [hovered, hover] = useState<number | null>(null)
-  const [focused, focus] = useState<number | null>(null)
-  const active = hovered ?? focused
   const articleRef = useRef<HTMLElement>(null)
-
-  useEffect(() => {
-    const article = articleRef.current
-    if (!article) return
-    const sourceLink = (target: EventTarget | null) =>
-      target instanceof Element ? target.closest<HTMLAnchorElement>("a[data-reference-number]") : null
-    const enter = (event: Event) => {
-      const link = sourceLink(event.target)
-      if (link) (event.type === "focusin" ? focus : hover)(Number(link.dataset.referenceNumber))
-    }
-    const leave = (event: MouseEvent | FocusEvent) => {
-      const link = sourceLink(event.target)
-      if (link && link !== sourceLink(event.relatedTarget)) (event.type === "focusout" ? focus : hover)(null)
-    }
-
-    article.addEventListener("mouseover", enter)
-    article.addEventListener("mouseout", leave)
-    article.addEventListener("focusin", enter)
-    article.addEventListener("focusout", leave)
-    return () => {
-      article.removeEventListener("mouseover", enter)
-      article.removeEventListener("mouseout", leave)
-      article.removeEventListener("focusin", enter)
-      article.removeEventListener("focusout", leave)
-    }
-  }, [])
-
-  useEffect(() => {
-    const links = articleRef.current?.querySelectorAll<HTMLAnchorElement>("a[data-reference-number]")
-    links?.forEach((link) => link.classList.toggle("is-active", Number(link.dataset.referenceNumber) === active))
-  }, [active])
-
+  const [hovered, setHovered] = useState<Highlight | null>(null)
+  const [focused, focus] = useState<Highlight | null>(null)
+  const dismiss = useRef<ReturnType<typeof setTimeout>>(undefined)
+  const hover = (highlight: Highlight | null) => {
+    clearTimeout(dismiss.current)
+    // Allow the pointer to cross the gutter to the inspection preview.
+    if (!highlight && hovered?.preview) dismiss.current = setTimeout(() => setHovered(null), 250)
+    else setHovered(highlight)
+  }
   return (
-    <References.Provider value={{ references, articleRef, active, hover, focus, updateTitles }}>
+    <References.Provider value={{ references, titles, articleRef, active: hovered ?? focused, hover, focus }}>
       <article ref={articleRef}>{children}</article>
       <aside className="article-sidebar" aria-label="Books and article references">
         {books}
-        <ArticleReferenceList variant="sidebar" />
+        {citations.length > 0 && <ArticleReferenceWell citations={citations} />}
       </aside>
     </References.Provider>
   )

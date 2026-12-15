@@ -676,10 +676,32 @@ article a.article-reference-link:is(:hover, :focus-visible, .is-active) .article
   position: relative;
 }
 
-.article-references-desktop ol {
+.article-reference-viewport {
   height: 100%;
   overflow: clip;
   position: relative;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .article-reference-viewport {
+    --fade-out: min(28px, 20%);
+    --fade-in: min(120px, 33.33%);
+    mask-image: linear-gradient(to bottom,
+      transparent, black var(--fade-out),
+      black calc(100% - var(--fade-in)), transparent);
+  }
+}
+
+/* Observe the unfaded area so a partially faded citation still gets a
+   readable preview on hover or focus. */
+.article-reference-clear-area {
+  position: absolute;
+  inset: var(--fade-out, 0px) 0 var(--fade-in, 0px);
+}
+
+.article-references-desktop ol {
+  position: relative;
+  visibility: hidden;
 }
 
 .article-reference-inspection {
@@ -691,18 +713,17 @@ article a.article-reference-link:is(:hover, :focus-visible, .is-active) .article
   z-index: 1;
 }
 
-/* Callouts scroll with their citation lines and clip at the well's top
-   border, without pausing or collecting beneath the books. */
+/* A repeated citation can have several rows. One fully visible match is
+   enough to show the source without a duplicate preview. */
+.article-reference-stage:has([data-clear] .is-active) .article-reference-inspection {
+  display: none;
+}
+
 .article-references-desktop li {
   left: 0;
   position: absolute;
   top: 0;
-  visibility: hidden;
   width: 100%;
-}
-
-.article-references-desktop li[data-visible="true"] {
-  visibility: visible;
 }
 
 .article-references li,

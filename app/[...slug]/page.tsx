@@ -2,7 +2,6 @@ import { allPages } from "content-collections"
 import { deny, getSegmentParams } from "@timber-js/app/server"
 import type { Metadata } from "@timber-js/app/server"
 import type React from "react"
-import { Suspense } from "react"
 import { metadataFromFrontmatter, dateValue } from "../mdx-metadata"
 import { parseCategories } from "../../lib/categories"
 import { heroUrl } from "../../lib/hero-asset.mjs"
@@ -25,14 +24,13 @@ import { SparkJoy } from "../../components/sparkjoy"
 import { OldPostNote } from "../../components/old-post-note"
 import { parseArchiveFrontmatter } from "../../lib/article-archive"
 import { withArchiveTime } from "../../lib/archive-metadata"
-import { ArticleReferences, ArticleReferenceList, type ArticleReference } from "../../components/article-references"
-import { ResolvedArticleReferenceTitles } from "../../components/article-reference-titles"
-import { resolveLocalReferenceTitles } from "../../lib/reference-titles"
+import { ArticleReferences, ArticleReferenceList } from "../../components/article-references"
+import { resolveLocalReferenceTitles, resolveReferenceTitles, type ArticleReference } from "../../lib/reference-titles"
 
 // Vite glob: all MDX in pages/, compiled as ES modules by Satteri (RSC-compatible).
 const mdxModules = import.meta.glob("/pages/**/*.{mdx,md}")
 
-type MDXModule = { default: React.FC; articleReferences?: ArticleReference[] }
+type MDXModule = { default: React.FC; articleReferences?: ArticleReference[]; articleCitations?: number[] }
 
 function resolvedPath(): string {
   const { slug } = getSegmentParams()
@@ -79,7 +77,7 @@ export default async function Page() {
     return null
   }
 
-  const { default: MDXContent, articleReferences = [] } = (await loadModule()) as MDXModule
+  const { default: MDXContent, articleReferences = [], articleCitations = [] } = (await loadModule()) as MDXModule
 
   const categories = parseCategories(page.categories)
 
@@ -90,7 +88,7 @@ export default async function Page() {
 
   // URL format matches what index-articles.ts stores: /blog/slug/
   const articleUrl = `/${page._meta.path.replace(/\/index$/, "")}/`
-  const references = resolveLocalReferenceTitles(articleReferences, articleUrl, allPages)
+  const references = articleReferences.length ? resolveLocalReferenceTitles(articleReferences, articleUrl, allPages) : []
 
   // Listing pages (archive frontmatter): MDX body is the intro copy, the
   // paginated listing is appended, and the time-jump rail replaces books.
@@ -140,11 +138,6 @@ export default async function Page() {
       {isBlogPost && <ArticleReferenceList />}
       {isBlogPost && <BookPromo upgradeKey={page.content_upgrade ?? undefined} />}
       {isBlogPost && <RelatedArticles url={articleUrl} />}
-      {isBlogPost && references.length > 0 && (
-        <Suspense fallback={null}>
-          <ResolvedArticleReferenceTitles references={references} articleUrl={articleUrl} />
-        </Suspense>
-      )}
     </>
   )
 
@@ -175,7 +168,13 @@ export default async function Page() {
       )}
       {path === "about" && <JsonLd item={profilePageJsonLd()} />}
       {isBlogPost && !archiveQuery ? (
-        <ArticleReferences key={articleUrl} references={references} books={<BookSidebar embedded />}>
+        <ArticleReferences
+          key={articleUrl}
+          references={references}
+          citations={articleCitations}
+          titles={resolveReferenceTitles(references, articleUrl).then(sources => sources.map(source => source.title))}
+          books={<BookSidebar embedded />}
+        >
           {articleContent}
         </ArticleReferences>
       ) : (

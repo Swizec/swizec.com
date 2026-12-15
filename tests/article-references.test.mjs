@@ -15,6 +15,7 @@ async function render(source, { file = 'pages/blog/example/index.mdx', component
   });
   return {
     references: module.articleReferences,
+    citations: module.articleCitations,
     html: renderToStaticMarkup(runtime.jsx(module.default, { components })),
   };
 }
@@ -29,7 +30,8 @@ test('article references keep formatted text and the marker inside the original 
 });
 
 test('repeated resolved destinations share a number while queries and fragments remain distinct', async () => {
-  const { references, html } = await render('[First](../other/) [Same](https://swizec.com/blog/other/) [Section](../other/#detail) [Query](../other/?v=2)');
+  const { references, citations, html } = await render('[First](../other/) [Same](https://swizec.com/blog/other/) [Section](../other/#detail) [Query](../other/?v=2)');
+  assert.deepEqual(citations, [1, 1, 2, 3]);
   assert.deepEqual(references, [
     { number: 1, href: '../other/', title: 'First' },
     { number: 2, href: '../other/#detail', title: 'Section' },
@@ -38,6 +40,25 @@ test('repeated resolved destinations share a number while queries and fragments 
   assert.equal((html.match(/data-reference-number="1"/g) ?? []).length, 2);
   assert.match(html, /href="\.\.\/other\/"/);
   assert.match(html, /href="https:\/\/swizec.com\/blog\/other\/"/);
+});
+
+test('the MDX anchor component receives every citation in reading order, including explicit JSX', async () => {
+  const numbers = [];
+  const { citations, html } = await render([
+    '<a href="/one/" download>First</a>',
+    '[Second](/two/) and <a href="/one/" aria-label="One again">first again</a>.',
+  ].join('\n\n'), {
+    components: {
+      a(props) {
+        numbers.push(Number(props['data-reference-number']));
+        return runtime.jsx('a', props);
+      },
+    },
+  });
+  assert.deepEqual(citations, [1, 2, 1]);
+  assert.deepEqual(numbers, citations);
+  assert.match(html, /download=""/);
+  assert.match(html, /aria-label="One again"/);
 });
 
 test('static JSX and Markdown reference links join the same numbering and retain existing attributes', async () => {
@@ -83,19 +104,31 @@ test('text links to documents are sources while media and component children are
 });
 
 test('computed JSX links and spread props keep their original behavior', async () => {
-  const { references, html } = await render('export const anchorProps = { href: "/dynamic/", className: "dynamic" }\n\n<a {...anchorProps}>Dynamic</a>\n\n<a href={"/computed/"}>Computed</a>\n\n[Static](/static/)');
+  const { references, citations, html } = await render([
+    'export const anchorProps = { href: "/dynamic/", className: "dynamic" }',
+    '<a {...anchorProps}>Dynamic</a>',
+    '<a href={"/computed/"}>Computed</a>',
+    '<a href="/download/" download={true}>Download</a>',
+    '[Static](/static/)',
+  ].join('\n\n'));
   assert.deepEqual(references, [{ number: 1, href: '/static/', title: 'Static' }]);
+  assert.deepEqual(citations, [1]);
   assert.match(html, /<a href="\/dynamic\/" class="dynamic">Dynamic<\/a>/);
   assert.match(html, /<a href="\/computed\/">Computed<\/a>/);
+  assert.match(html, /<a href="\/download\/" download="">Download<\/a>/);
 });
 
 test('only blog files get reference metadata; numbering resets between articles', async () => {
   for (const file of ['pages/about.mdx', 'pages/collections/example.mdx', undefined]) {
     const result = await render('[Source](https://example.com)', { file: file ?? '' });
     assert.equal(result.references, undefined);
+    assert.equal(result.citations, undefined);
     assert.equal(result.html, '<p><a href="https://example.com">Source</a></p>');
   }
-  assert.deepEqual((await render('No links.')).references, []);
-  const { references } = await render('[Fresh](https://example.com)', { file: 'pages/blog/flat.mdx' });
+  const empty = await render('No links.');
+  assert.deepEqual(empty.references, []);
+  assert.deepEqual(empty.citations, []);
+  const { references, citations } = await render('[Fresh](https://example.com)', { file: 'pages/blog/flat.mdx' });
   assert.deepEqual(references, [{ number: 1, href: 'https://example.com', title: 'Fresh' }]);
+  assert.deepEqual(citations, [1]);
 });
