@@ -124,7 +124,6 @@ function ArticleReferenceWell() {
       const viewportBottom = Math.min(window.innerHeight, rail.bottom)
       const positions = layoutReferenceCallouts(measurements, {
         railTop: rail.top,
-        viewportTop,
         viewportBottom,
       })
       // Ease into the bottom of the well, then disappear quickly once

@@ -691,8 +691,8 @@ article a.article-reference-link:is(:hover, :focus-visible, .is-active) .article
   z-index: 1;
 }
 
-/* Callouts follow their citation lines, pause at this well's top edge,
-   then slide behind it as the corresponding line leaves the screen. */
+/* Callouts scroll with their citation lines and clip at the well's top
+   border, without pausing or collecting beneath the books. */
 .article-references-desktop li {
   left: 0;
   position: absolute;

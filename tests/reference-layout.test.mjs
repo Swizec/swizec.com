@@ -2,18 +2,20 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { layoutReferenceCallouts } from '../lib/reference-layout.ts';
 
-const options = { railTop: 340, viewportTop: 64, viewportBottom: 800 };
+const options = { railTop: 340, viewportBottom: 800 };
 const citation = (top, { id = 1, height = 100 } = {}) => ({ id, top, bottom: top + 24, height });
 const position = (top) => layoutReferenceCallouts([citation(top)], options)[0];
 const scrollTo = (items, scroll) => items.map((item) => ({ ...item, top: item.top - scroll, bottom: item.bottom - scroll }));
 
-test('a source follows its line, pins below the books, then scrolls away as the line exits', () => {
+test('a source stays attached to its line as it scrolls behind the banner border', () => {
     assert.deepEqual(position(600), { id: 1, top: 600, clipTop: 0, visible: true });
     assert.deepEqual(position(500), { id: 1, top: 500, clipTop: 0, visible: true });
-    assert.deepEqual(position(300), { id: 1, top: 340, clipTop: 0, visible: true });
-    assert.deepEqual(position(200), { id: 1, top: 340, clipTop: 0, visible: true });
-    assert.deepEqual(position(100), { id: 1, top: 300, clipTop: 40, visible: true });
-    assert.equal(position(40).visible, false, 'the source is gone when its line leaves the viewport');
+    assert.deepEqual(position(350), { id: 1, top: 350, clipTop: 0, visible: true });
+    assert.deepEqual(position(340), { id: 1, top: 340, clipTop: 0, visible: true });
+    assert.deepEqual(position(330), { id: 1, top: 330, clipTop: 10, visible: true });
+    assert.deepEqual(position(300), { id: 1, top: 300, clipTop: 40, visible: true });
+    assert.deepEqual(position(240), { id: 1, top: 240, clipTop: 100, visible: false });
+    assert.equal(position(200).visible, false, 'the source is gone above the banner, even while its line is on screen');
     assert.equal(position(800).visible, false, 'sources below the viewport do not appear early');
 });
 
@@ -48,7 +50,7 @@ test('future citations never push an earlier source away from its line', () => {
 });
 
 test('crowded source positions remain continuous as lines enter and leave the viewport', () => {
-    const bounds = { railTop: 300, viewportTop: 64, viewportBottom: 704 };
+    const bounds = { railTop: 300, viewportBottom: 704 };
     const initial = Array.from({ length: 9 }, (_, i) => citation(500 + i * 30, { id: i + 1 }));
     const epsilon = 0.001;
 
@@ -75,20 +77,31 @@ test('crowded source positions remain continuous as lines enter and leave the vi
     }
 });
 
-test('expired sources release their space and reverse scrolling restores the same layout', () => {
+test('crowded cards keep their line-relative offsets as earlier cards leave the well', () => {
+    const initial = [citation(450, { id: 1 }), citation(470, { id: 2 }), citation(540, { id: 3 })];
+    const original = layoutReferenceCallouts(initial, options);
+    for (const scroll of [50, 110, 140, 210, 300, 600]) {
+        const moved = layoutReferenceCallouts(scrollTo(initial, scroll), options);
+        moved.forEach((card, index) => {
+            assert.equal(card.top, original[index].top - scroll, `source ${card.id} detached at scroll ${scroll}`);
+        });
+    }
+});
+
+test('reverse scrolling restores the same layout without mutating citation rectangles', () => {
     const occurrences = [citation(450, { id: 1 }), citation(700, { id: 2 })];
     const original = layoutReferenceCallouts(occurrences, options);
     const scrolled = scrollTo(occurrences, 500);
     const placed = layoutReferenceCallouts(scrolled, options);
     assert.equal(placed[0].visible, false);
-    assert.deepEqual(placed[1], layoutReferenceCallouts([scrolled[1]], options)[0], 'expired card reserves no space');
+    assert.deepEqual(placed[1], layoutReferenceCallouts([scrolled[1]], options)[0], 'distant sources keep their own line position');
     assert.deepEqual(layoutReferenceCallouts(occurrences, options), original);
     assert.deepEqual(original.map(({ top }) => top), [450, 700]);
     assert.deepEqual(occurrences, [citation(450, { id: 1 }), citation(700, { id: 2 })], 'layout does not mutate rectangles');
 });
 
 test('short viewports and unmeasured cards cannot create phantom sources', () => {
-    const short = { railTop: 340, viewportTop: 64, viewportBottom: 400 };
+    const short = { railTop: 340, viewportBottom: 400 };
     assert.equal(layoutReferenceCallouts([citation(370)], short)[0].visible, true);
     assert.equal(layoutReferenceCallouts([citation(370)], { ...short, viewportBottom: 340 })[0].visible, false);
     assert.equal(layoutReferenceCallouts([citation(370, { height: 0 })], short)[0].visible, false);
