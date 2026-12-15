@@ -69,6 +69,21 @@ image URLs become available after the branch is merged and deployed.
 Run `pnpm test:newsletter` for rendering, asset deployment, pipeline ordering,
 and mocked Kit API tests. `pnpm test:markdown` covers blog/RSS rendering.
 
+The MDX plugin exports each blog post's unique sources and citation order.
+On desktop, the browser measures line positions when the layout changes.
+The source list scrolls with the article and fades under the book banners.
+Reduced-motion preferences disable the fade. The full list appears below the
+newsletter signup on every screen size.
+
+Internal source titles come from the content index. The sidebar and footer
+share a server promise for title lookups, with bounded requests and an
+in-memory cache. Only the title text waits for metadata. PDF references use
+document metadata or a prominent heading on the first page, including local
+`/pdfs/` links. PDF downloads are limited to 4 MiB and share the source lookup
+deadline. Unavailable titles fall back to the authored link text. Builds do not
+crawl external sources.
+`pnpm test:markdown` also checks reference numbering and source-title resolution.
+
 ## Layout
 
 - `pages/` — all content as MDX (blog posts, standalone pages, collections)

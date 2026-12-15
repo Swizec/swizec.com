@@ -1,6 +1,12 @@
 import type { MDXComponents } from 'mdx/types';
 import type { ComponentProps } from 'react';
 import { SmartLink } from './components/link';
+import { ReferenceLink } from './components/article-references';
+
+function ContentLink(props: ComponentProps<'a'> & { 'data-reference-number'?: string }) {
+    const number = Number(props['data-reference-number']);
+    return number ? <ReferenceLink {...props} number={number} /> : <SmartLink {...props} />;
+}
 
 function ContentTable(props: ComponentProps<'table'>) {
     return <div className="content-table"><table {...props} /></div>;
@@ -13,7 +19,7 @@ function ContentTable(props: ComponentProps<'table'>) {
 export function useMDXComponents(components: MDXComponents): MDXComponents {
     return {
         ...components,
-        a: SmartLink as MDXComponents['a'],
+        a: ContentLink,
         table: ContentTable,
     };
 }
