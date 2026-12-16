@@ -87,7 +87,7 @@ export function ArticleReferenceList() {
   )
 }
 
-function ArticleReferenceWell({ citations }: { citations: number[] }) {
+function ArticleReferenceWell({ citations, books }: { citations: number[]; books: ReactNode }) {
   const { articleRef, references, active } = useContext(References)!
   const listRef = useRef<HTMLOListElement>(null)
 
@@ -95,86 +95,85 @@ function ArticleReferenceWell({ citations }: { citations: number[] }) {
     const article = articleRef.current
     const list = listRef.current
     if (!article || !list) return
-    const clearArea = list.parentElement!
+    const sidebar = list.closest(".article-sidebar")!
+    const frame = sidebar.querySelector(".article-sidebar-sticky")!
+    const clearArea = sidebar.querySelector(".article-reference-clear-area")!
     const rows = Array.from(list.children) as HTMLLIElement[]
     const texts = article.querySelectorAll<HTMLElement>(".article-reference-link .article-reference-text")
-    const desktop = window.matchMedia("(min-width: 961px)")
 
-    // The article and sticky well can move independently at both ends of
-    // the page. Scrolling only moves the list, never lays out its rows.
-    const align = () => {
-      const offset = article.getBoundingClientRect().top - clearArea.getBoundingClientRect().top
-      list.style.transform = `translateY(${offset}px)`
-    }
+    // The list shares the article's scroll position, including during touch
+    // momentum. Only a layout change can move a card relative to its line.
     const measure = () => {
-      if (!desktop.matches) return
-      const origin = article.getBoundingClientRect().top
+      const origin = list.getBoundingClientRect().top
       const positions = layoutReferenceCallouts(rows.map((row, id) => {
-        // Use the final line of a wrapping citation.
         const lines = texts[id].getClientRects()
         const line = lines[lines.length - 1] ?? texts[id].getBoundingClientRect()
         return { top: line.top - origin, height: row.getBoundingClientRect().height }
       }))
       positions.forEach((top, id) => { rows[id].style.top = `${top}px` })
-      align()
       list.style.visibility = "visible"
     }
-    const resize = new ResizeObserver(measure)
-    // A masked link can still receive keyboard focus. Only include fully
-    // visible cards in the tab order and show a preview for clipped sources.
-    const visibility = new IntersectionObserver(entries => {
-      for (const entry of entries) {
-        const clear = entry.intersectionRatio >= 1
-        entry.target.toggleAttribute("data-clear", clear)
-        entry.target.querySelector("a")!.tabIndex = clear ? 0 : -1
-      }
-    }, { root: clearArea, threshold: 1 })
 
-    const observe = () => {
-      if (desktop.matches) {
-        for (const element of [article, clearArea, ...rows]) resize.observe(element)
-        rows.forEach(row => visibility.observe(row))
-        window.addEventListener("scroll", align, { passive: true })
-      } else {
-        disconnect()
+    // The sticky frame covers the books and fades. Use its clear portion
+    // for keyboard focus and hover previews only, never for positioning.
+    let visibility: IntersectionObserver | undefined
+    const resize = new ResizeObserver(entries => {
+      if (!list.offsetWidth) {
+        visibility?.disconnect()
+        return
       }
-    }
-    function disconnect() {
-      resize.disconnect()
-      visibility.disconnect()
-      window.removeEventListener("scroll", align)
-    }
-    observe()
-    desktop.addEventListener("change", observe)
+      if (entries.some(entry => entry.target !== clearArea)) measure()
+      if (!entries.some(entry => entry.target === clearArea)) return
+      const bounds = frame.getBoundingClientRect()
+      const clear = clearArea.getBoundingClientRect()
+      visibility?.disconnect()
+      visibility = new IntersectionObserver(entries => {
+        for (const entry of entries) {
+          const visible = entry.intersectionRatio >= 1
+          entry.target.toggleAttribute("data-clear", visible)
+          entry.target.querySelector("a")!.tabIndex = visible ? 0 : -1
+        }
+      }, {
+        rootMargin: `${bounds.top - clear.top}px 0px ${clear.bottom - bounds.bottom}px 0px`,
+        threshold: 1,
+      })
+      for (const row of rows) visibility.observe(row)
+    })
+
+    for (const element of [article, clearArea, ...rows]) resize.observe(element)
     return () => {
-      desktop.removeEventListener("change", observe)
-      disconnect()
+      resize.disconnect()
+      visibility?.disconnect()
     }
   }, [articleRef, citations])
 
   const inspected = active?.preview && references[active.number - 1]
   return (
-    <section className="article-references article-references-desktop" aria-label="Article references">
-      <h2>References</h2>
-      <div className="article-reference-stage">
-        <div className="article-reference-viewport">
-          <div className="article-reference-clear-area">
-            <ol ref={listRef}>
-              {citations.map((number, id) => (
-                <li key={id} data-citation-id={id} data-source-number={number}>
-                  <ReferenceSource reference={references[number - 1]} />
-                </li>
-              ))}
-            </ol>
-          </div>
+    <>
+      <div className="article-sidebar-sticky">
+        <div className="article-sidebar-header">
+          {books}
+          <h2 className="article-references-desktop">References</h2>
         </div>
-        {inspected && (
-          <div className="article-reference-inspection">
-            <ReferenceSource reference={inspected} preview />
-          </div>
-        )}
+        <div className="article-reference-stage article-references-desktop">
+          <div className="article-reference-clear-area" />
+          {inspected && (
+            <div className="article-references article-reference-inspection">
+              <ReferenceSource reference={inspected} preview />
+            </div>
+          )}
+        </div>
       </div>
-    </section>
+      <div className="article-references article-references-desktop article-reference-viewport">
+        <ol ref={listRef} aria-label="Article references">
+          {citations.map((number, id) => (
+            <li key={id} data-citation-id={id} data-source-number={number}>
+              <ReferenceSource reference={references[number - 1]} />
+            </li>
+          ))}
+        </ol>
+      </div>
+    </>
   )
 }
 
@@ -201,8 +200,7 @@ export function ArticleReferences({
     <References.Provider value={{ references, titles, articleRef, active: hovered ?? focused, hover, focus }}>
       <article ref={articleRef}>{children}</article>
       <aside className="article-sidebar" aria-label="Books and article references">
-        {books}
-        {citations.length > 0 && <ArticleReferenceWell citations={citations} />}
+        {citations.length ? <ArticleReferenceWell citations={citations} books={books} /> : books}
       </aside>
     </References.Provider>
   )
