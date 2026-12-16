@@ -73,10 +73,11 @@ The MDX plugin exports each blog post's unique sources and citation order.
 On desktop, the browser measures line positions when the layout changes.
 The source list scrolls with the article and fades under the book banners.
 Reduced-motion preferences disable the fade. The full list appears below the
-newsletter signup on every screen size.
+newsletter signup on every screen size. On mobile, “Sources here” opens a
+sheet with the sources cited in the visible passage.
 
-Internal source titles come from the content index. The sidebar and footer
-share a server promise for title lookups, with bounded requests and an
+Internal source titles come from the content index. The sidebar, footer, and
+mobile sheet share a server promise for title lookups, with bounded requests and an
 in-memory cache. Only the title text waits for metadata. PDF references use
 document metadata or a prominent heading on the first page, including local
 `/pdfs/` links. PDF downloads are limited to 4 MiB and share the source lookup

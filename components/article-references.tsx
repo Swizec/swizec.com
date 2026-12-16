@@ -6,6 +6,7 @@ import {
   use,
   useContext,
   useEffect,
+  useId,
   useRef,
   useState,
   type ComponentProps,
@@ -84,6 +85,105 @@ export function ArticleReferenceList() {
         ))}
       </ol>
     </section>
+  )
+}
+
+function MobileArticleReferences({ citations }: { citations: number[] }) {
+  const { articleRef, references, hover, focus } = useContext(References)!
+  const [visibleNumbers, setVisibleNumbers] = useState<number[]>([])
+  const [openedNumbers, setOpenedNumbers] = useState<number[]>([])
+  const dialogRef = useRef<HTMLDialogElement>(null)
+  const dialogId = useId()
+
+  useEffect(() => {
+    const article = articleRef.current
+    if (!article) return
+    const mobile = window.matchMedia("(max-width: 960px)")
+    // The superscript follows the last line of a wrapping link. Leave room
+    // below it for the trigger and the phone's safe area.
+    const markers = article.querySelectorAll(".article-reference-link .article-reference-marker")
+    const visible = new Set<Element>()
+    const observer = new IntersectionObserver((entries) => {
+      if (!mobile.matches) return
+      for (const entry of entries) {
+        if (entry.isIntersecting) visible.add(entry.target)
+        else visible.delete(entry.target)
+      }
+      // Keep repeated sources in reading order, even when scrolling up.
+      const nearby = citations.filter((_, id) => visible.has(markers[id]))
+      setVisibleNumbers([...new Set(nearby)])
+    }, { rootMargin: "0px 0px -88px 0px" })
+
+    function observe() {
+      if (mobile.matches) {
+        markers.forEach((marker) => observer.observe(marker))
+      } else {
+        observer.disconnect()
+        visible.clear()
+        setVisibleNumbers([])
+        dialogRef.current?.close()
+      }
+    }
+    if (mobile.matches) observe()
+    mobile.addEventListener("change", observe)
+    return () => {
+      observer.disconnect()
+      mobile.removeEventListener("change", observe)
+    }
+  }, [articleRef, citations])
+
+  const count = visibleNumbers.length
+  return (
+    <>
+      <button
+        type="button"
+        className="article-reference-mobile-trigger"
+        hidden={!count}
+        aria-haspopup="dialog"
+        aria-controls={dialogId}
+        aria-label={`Sources here: ${count} ${count === 1 ? "source" : "sources"} in this part of the article`}
+        onClick={() => {
+          // Freeze the selected passage while titles continue streaming.
+          setOpenedNumbers(visibleNumbers)
+          dialogRef.current?.showModal()
+        }}
+      >
+        Sources here <span className="article-reference-mobile-count">{count}</span>
+      </button>
+      <dialog
+        ref={dialogRef}
+        id={dialogId}
+        className="article-reference-mobile-sheet"
+        aria-labelledby={`${dialogId}-title`}
+        onClose={() => {
+          setOpenedNumbers([])
+          hover(null)
+          focus(null)
+        }}
+        onClick={(event) => {
+          if (event.target === event.currentTarget || (event.target as Element).closest("a")) {
+            event.currentTarget.close()
+          }
+        }}
+      >
+        <div className="article-reference-mobile-panel">
+          <header className="article-reference-mobile-header">
+            <div>
+              <h2 id={`${dialogId}-title`}>Sources here</h2>
+              <p>In this part of the article</p>
+            </div>
+            <button type="button" autoFocus onClick={() => dialogRef.current?.close()} aria-label="Close sources">✕</button>
+          </header>
+          <div className="article-references article-reference-mobile-list">
+            <ol>
+              {openedNumbers.map((number) => (
+                <li key={number}><ReferenceSource reference={references[number - 1]} /></li>
+              ))}
+            </ol>
+          </div>
+        </div>
+      </dialog>
+    </>
   )
 }
 
@@ -202,6 +302,7 @@ export function ArticleReferences({
       <aside className="article-sidebar" aria-label="Books and article references">
         {citations.length ? <ArticleReferenceWell citations={citations} books={books} /> : books}
       </aside>
+      {citations.length > 0 && <MobileArticleReferences citations={citations} />}
     </References.Provider>
   )
 }
