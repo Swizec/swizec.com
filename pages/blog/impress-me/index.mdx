@@ -1,0 +1,71 @@
+---
+title: '"impress me"'
+description: 'I bet your level of ambition is the biggest limit on what your coding agents can do. Lately I''ve started dumping my product thoughts and feelings into chat and adding "impress me". '
+published: 2026-12-26
+categories: "AI, Product Management"
+content_upgrade: ScalingFast
+---
+
+\[name|Friend], you need to get a little crazy. I bet your level of ambition is the biggest limit on what your coding agents can do.
+
+Lately I've started dumping my product thoughts and feelings into chat and adding "impress me". I don't know if that makes the AI try harder but it unlocks something in the way I think about the problem. Helps me go from worrying about implementation to dreaming about how it should work.
+
+Some examples.
+
+## Vastly improved CI/CD
+
+A few weeks ago I noticed our GitHub Actions bill was getting ridiculous. 400+ PRs per week will do that.
+
+This was not something I wanted to think about that day but I noticed the problem and that made it mine to solve. Hate being a grownup. But it's not a priority and therefore not worth a lot of my time.
+
+_"hey claude, our CI/CD sucks, fix this. do whatever you need, impress me"_
+
+3 hours and 20 PRs later (and a week of review+merge when I had time) our CI/CD is 46% cheaper and a lot faster. p95 got worse by 10 seconds but average end-to-end times improved.
+
+Biggest improvement was caching environments between jobs on the same PR and being more selective about which tests we run. No sense running all of pytest for a purely JavaScript diff and vice-versa.
+
+I won't tell you all the optimizations Claude (Fable 5.2 + Opus 5.5) performed because it doesn't matter. Yours will be different. That's the beauty of degenerate prompts, you get the right solution _for you_.
+
+## A better e-ink experience
+
+I got a reMarkable Paper Pro Move for Christmas. It's time to spend less time on social media and [read more papers](https://swizec.com/blog/just-read-the-paper) and meaty articles that feed my brain.
+
+My old reMarkable was great but has two major flaws:
+
+- no backlight means I can't read in bed with people sleeping
+- it's big for comfy notetaking which makes it feel heavy in your hand because it puts torque on your wrist
+
+The Move solves both of those, but ...
+
+![A typical arxiv paper is unreadable on a small tablet](./img/A-typical-arxiv-paper-is-unreadable-on-a-small-tablet-50fg91.jpeg)
+
+This is a paper for ants \[name|], I can't read that. Too small, too cramped, bleh.
+
+So last night I asked ChatGPT (Astra 6.3 pro) to build me an importer that hooks into reMarkable's Connect API, takes a URL or PDF, and outputs a custom reflowed PDF specifically for this tablet size and leave enough room for comfy notes. I like to underline, scribble in the margins, draw arrows, put little notes in between the lines.
+
+20 minutes later I had Marginalia, a little webapp that lives on Vercel and converts links and PDFs for my new tablet.
+
+![Marginalia-reflowed arxiv article](./img/Marginalia-reflowed-arxiv-article-58aa5a.jpeg)
+
+It's great.
+
+## Rebuild a whole process
+
+8 months ago I told my logistics team _"Sorry we don't have bandwidth for that"_. They hired a contractor and built it themselves – a HubSpot form that customers fill to ask for a dropbox.
+
+The form opens a support ticket so the team and customer can coordinate. You need to work with the customer to set up a physical dropbox and create a few database entities on our end to make it available. There's a lot of copy paste.
+
+We're changing support vendors and I figured fuck it instead of migrating the form let's fix this whole process.
+
+One Friday before meetings I poured my thoughts and feelings out to Claude (Fable + Opus). We should have a form, it needs to collect requests, there should be a triage dashboard, logistics can edit the fields, 1-click to approve and create, ...
+
+500 words of pure high level product description. Claude ripped for 2.5 hours and ... it worked, all my dreams came true. Showed it to the logistics team and they said wow.
+
+Then it took a week before I even had time to properly review what we got. And another several days of work to fix the UX, de-cook the codebase, remove unnecessary AI flourishes, and make the whole thing ready to ship. [Beware the Spaceships](https://swizec.com/blog/beware-the-spaceships) indeed.
+
+The results need less followup when you have a clear measurable goal the AI can quantify. Their taste is not quite there yet. But you know what \[name|], it's a lot easier to sculpt a David out of a little too much marble than to build him up from individual pebbles.
+
+Cheers,<br />
+\~Swizec
+
+\[sparkjoy|impress-me]
