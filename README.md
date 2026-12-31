@@ -100,3 +100,11 @@ crawl external sources.
 items in full, with stable article IDs across feeds. The renderer shares
 the article's Vite asset imports and replaces interactive embeds with links.
 Use `pnpm test:markdown` to check this against the feed fixtures.
+
+## Later posts that link here
+
+Link to an earlier article anywhere in the new post's prose. The earlier post
+automatically lists newer articles that cite it, newest first. Posts over ten
+years old also highlight the latest citation near the byline. Compilation
+extracts links without executing MDX or visiting their destinations. The
+server resolves legacy redirects and hides future posts and duplicates.
