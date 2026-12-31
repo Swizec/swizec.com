@@ -93,3 +93,10 @@ crawl external sources.
 - `scripts/` — build steps (asset copying, image manifest) and ops runbooks
 - `bin/` — bun scripts used by `pnpm article`
 - `static/` — legacy assets served at their original URLs (`/wp-content/`, `/pdfs/`)
+
+## Feeds
+
+`/rss.xml` and `/categories/<slug>/rss.xml` carry the newest 50 published
+items in full, with stable article IDs across feeds. The renderer shares
+the article's Vite asset imports and replaces interactive embeds with links.
+Use `pnpm test:markdown` to check this against the feed fixtures.

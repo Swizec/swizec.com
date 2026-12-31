@@ -39,6 +39,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <link rel="icon" href={favicon32} type="image/png" sizes="32x32" />
         <link rel="apple-touch-icon" href={appleTouchIcon} sizes="180x180" />
         <link rel="manifest" href="/manifest.webmanifest" />
+        <link rel="alternate" type="application/rss+xml" title="Swizec Teller" href="https://swizec.com/rss.xml" />
         <meta name="theme-color" media="(prefers-color-scheme: light)" content="#CCCFFA" />
         <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0e0f1a" />
         <script dangerouslySetInnerHTML={{ __html: imageNavigationScript }} />

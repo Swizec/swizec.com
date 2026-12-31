@@ -219,6 +219,12 @@ export function satteriStaticFiles(options) {
       },
 
       after(root, ctx) {
+        // RSS readers need the same public asset URLs as the article. Share
+        // Vite's imports instead of guessing hashes or copying the whole archive.
+        if (urlToName.size) {
+          const entries = Array.from(urlToName, ([url, name]) => `${JSON.stringify(url)}: ${name}`);
+          ctx.appendChild(root, esm(`export const rssAssets = {${entries.join(', ')}};`));
+        }
         const imports = [
           ...(usesContentImage
             ? componentImportNodes(filePathOf(ctx), new Set(['ContentImage']), options)
