@@ -12,6 +12,7 @@ import './styles.css';
 import { SiteHeader } from '../components/site-header';
 import { SiteFooter } from '../components/site-footer';
 import { PlausibleAnalytics } from '../components/plausible';
+import { imageNavigationScript } from '../lib/image-navigation';
 // ?no-inline: these are under Vite's 4KB inline limit, but icons must stay
 // real files — Google won't index a data-URI favicon and iOS fetches the
 // apple-touch icon by URL.
@@ -40,6 +41,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <link rel="manifest" href="/manifest.webmanifest" />
         <meta name="theme-color" media="(prefers-color-scheme: light)" content="#CCCFFA" />
         <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0e0f1a" />
+        <script dangerouslySetInnerHTML={{ __html: imageNavigationScript }} />
         <PlausibleAnalytics />
         <SiteHeader />
         {/* Content-well + sidebar grid. Each page renders its own <main>/<article>

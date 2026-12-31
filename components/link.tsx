@@ -2,29 +2,24 @@
 
 import { Link } from "@timber-js/app/client"
 import type { AnchorHTMLAttributes, MouseEvent } from "react"
+import { isLocalImageHref } from "../lib/image-navigation"
 import { trackEvent } from "../lib/track"
 
-// Thin wrapper around timber's <Link>. <Link> already renders external URLs
-// (http:, mailto:, tel:, …) as a plain <a> and internal ones with RSC client
-// navigation, so there's no routing logic to do here. This exists purely as
-// the single place to globalize link props across the site — e.g. flip on
-// `prefetch` (hover-based, opt-in) in one spot rather than per call site.
-// `plausibleEvent` fires a Plausible custom event on click.
 export function SmartLink({
   href,
   plausibleEvent,
   onClick,
   ...props
 }: AnchorHTMLAttributes<HTMLAnchorElement> & { plausibleEvent?: string }) {
-  return (
-    <Link
-      href={href ?? "#"}
-      prefetch
-      onClick={(event: MouseEvent<HTMLAnchorElement>) => {
-        if (plausibleEvent) trackEvent(plausibleEvent)
-        onClick?.(event)
-      }}
-      {...props}
-    />
-  )
+  function handleClick(event: MouseEvent<HTMLAnchorElement>) {
+    if (plausibleEvent) trackEvent(plausibleEvent)
+    onClick?.(event)
+  }
+
+  // Authored links to full-size images must also skip Link's hover prefetch
+  // and click handler.
+  if (href && isLocalImageHref(href)) {
+    return <a href={href} onClick={handleClick} {...props} />
+  }
+  return <Link href={href ?? "#"} prefetch onClick={handleClick} {...props} />
 }
