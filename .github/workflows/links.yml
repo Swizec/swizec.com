@@ -1,0 +1,42 @@
+name: Check links
+on:
+  pull_request:
+    paths:
+      - 'app/**'
+      - 'pages/**'
+      - 'static/**'
+      - 'scripts/*links*'
+      - 'lib/site-redirects.ts'
+      - 'vercel.json'
+      - '.github/workflows/links.yml'
+  schedule:
+    - cron: '27 6 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  links:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: corepack pnpm install --frozen-lockfile --ignore-scripts
+      - run: node --test tests/check-links.test.mjs tests/site-redirects.test.mjs
+      - run: node scripts/check-links.mjs
+      # Don't visit URLs supplied by a PR. Only sample the published branch.
+      - name: Sample external links
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
+        run: |
+          node scripts/check-links.mjs --external --limit 50 --json > link-report.json
+          node -e "const {checked,findings} = require('./link-report.json').external; console.log(checked+' URLs checked, '+findings.filter(x => x.problem === 'missing').length+' missing. See link-report for details.')" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always() && hashFiles('link-report.json') != ''
+        with:
+          name: link-report
+          path: link-report.json
+          retention-days: 30

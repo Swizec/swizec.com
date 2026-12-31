@@ -108,3 +108,18 @@ automatically lists newer articles that cite it, newest first. Posts over ten
 years old also highlight the latest citation near the byline. Compilation
 extracts links without executing MDX or visiting their destinations. The
 server resolves legacy redirects and hides future posts and duplicates.
+
+## Link checks
+
+Run `pnpm links` from the repository root. This checks static MDX links,
+images, and redirects offline. It can't see links computed by components or
+validate fragment IDs. New internal misses fail the check. The JSON report
+also shows old missing targets in `scripts/known-missing-links.json`, scoped
+to individual source files. Remove entries as their targets are restored.
+
+The Check links workflow runs offline for PRs. On master, scheduled and
+manual runs also check up to 50 external URLs in a rotating daily batch.
+Download the `link-report` artifact or run
+`pnpm --silent links --external --limit 50 --json` to reproduce a batch.
+Only 404 and 410 count as missing. Confirm findings before editing a post.
+These external checks never gate publishing or run during a site build.

@@ -7,6 +7,7 @@
     "dev": "vite dev",
     "build": "vite build && node scripts/copy-hero-images.mjs && node scripts/copy-newsletter-assets.mjs && node scripts/copy-wp-content.mjs && node scripts/patch-vercel-images.mjs",
     "preview": "vite preview",
+    "links": "node --experimental-strip-types scripts/check-links.mjs",
     "images": "node scripts/build-image-manifest.mjs",
     "article": "node scripts/new-article.mjs",
     "newsletter": "node scripts/create-newsletter.mjs",
