@@ -1,7 +1,7 @@
 'use client';
 
-import { useActionState } from '@timber-js/app/client';
-import { startTransition, useEffect, useRef, useState, type ReactNode } from 'react';
+import { readFormErrors } from '@timber-js/app/client';
+import { startTransition, useActionState, useEffect, useRef, useState, type ReactNode } from 'react';
 import { sparkjoyVote, sparkjoyFeedback } from '../app/_actions/sparkjoy';
 
 type VoteType = 'thumbsup' | 'thumbsdown';
@@ -25,11 +25,10 @@ export function SparkJoyWidget({
     upCount: ReactNode;
     downCount: ReactNode;
 }) {
-    const [vote, voteAction, votePending, voteErrors] = useActionState(sparkjoyVote, null);
-    const [feedback, feedbackAction, feedbackPending, feedbackErrors] = useActionState(
-        sparkjoyFeedback,
-        null,
-    );
+    const [vote, voteAction, votePending] = useActionState(sparkjoyVote, null);
+    const [feedback, feedbackAction, feedbackPending] = useActionState(sparkjoyFeedback, null);
+    const voteErrors = readFormErrors(vote);
+    const feedbackErrors = readFormErrors(feedback);
     // The +1 burst fires on click, before the server round-trip — the
     // delight shouldn't wait on DynamoDB. Key restarts the CSS animation.
     const [burst, setBurst] = useState<{ type: VoteType; key: number } | null>(null);
@@ -121,7 +120,7 @@ export function SparkJoyWidget({
                     </fieldset>
                     {feedbackErrors.hasErrors && (
                         <p className="sparkjoy-error" role="alert">
-                            {saveError(feedbackErrors.serverError?.code, "That didn't save — mind trying again?")}
+                            {saveError(feedbackErrors.server?.code, "That didn't save — mind trying again?")}
                         </p>
                     )}
                     <button type="submit" disabled={feedbackPending}>
@@ -175,7 +174,7 @@ export function SparkJoyWidget({
                 {votePending && <p role="status">Saving your vote…</p>}
                 {voteErrors.hasErrors && (
                     <p className="sparkjoy-error" role="alert">
-                        {saveError(voteErrors.serverError?.code, "Vote didn't stick — mind trying again?")}
+                        {saveError(voteErrors.server?.code, "Vote didn't stick — mind trying again?")}
                     </p>
                 )}
             </form>

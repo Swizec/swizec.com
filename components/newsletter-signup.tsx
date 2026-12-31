@@ -1,6 +1,7 @@
 'use client';
 
-import { useActionState } from '@timber-js/app/client';
+import { readFormErrors } from '@timber-js/app/client';
+import { useActionState } from 'react';
 import { subscribe } from '../app/_actions/subscribe';
 import { getNewsletterForm } from '../lib/newsletter-forms';
 
@@ -11,11 +12,9 @@ interface NewsletterSignupProps {
 
 export function NewsletterSignup({ formKey }: NewsletterSignupProps) {
     const form = getNewsletterForm(formKey);
-    const [state, action, pending, errors] = useActionState(subscribe, null);
-
-    const subscribed = Boolean(
-        state && 'data' in state && (state.data as { subscribed?: boolean } | undefined)?.subscribed
-    );
+    const [state, action, pending] = useActionState(subscribe, null);
+    const errors = readFormErrors(state);
+    const subscribed = state && 'data' in state && state.data?.subscribed;
 
     if (subscribed) {
         return (
@@ -30,8 +29,8 @@ export function NewsletterSignup({ formKey }: NewsletterSignupProps) {
         );
     }
 
-    const firstNameError = errors.getFieldError('first_name');
-    const emailError = errors.getFieldError('email');
+    const firstNameError = errors.field('first_name');
+    const emailError = errors.field('email');
 
     return (
         <aside className="newsletter-signup">
@@ -87,7 +86,7 @@ export function NewsletterSignup({ formKey }: NewsletterSignupProps) {
                         {emailError}
                     </p>
                 )}
-                {errors.serverError && (
+                {errors.server && (
                     <p role="alert" className="newsletter-signup-error">
                         Ouch — the subscription didn't go through. That's my email service
                         hiccuping, not you. Give it another try in a few seconds, or email{' '}

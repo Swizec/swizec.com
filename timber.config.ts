@@ -12,9 +12,8 @@ import {
 const vercelOutputDirectory = new URL('./.vercel/output', import.meta.url).pathname;
 
 export default {
-  // Dedupe refetching of matching layouts across client navigations
-  // (disabled by default as of alpha.181).
-  clientSegmentCache: true,
+  // Reuse the site layout across client navigations.
+  layoutDefaults: { lifetime: 'document' },
   adapter: nitro({
     preset: 'vercel',
     compress: false,
