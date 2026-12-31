@@ -155,3 +155,11 @@ the destination, author and title, the citing essay's slug and a short quote
 from that essay. Its publication date determines the order. The permalink
 is `/reading#<id>`. The separate feed at `/reading/rss.xml` opens the originals
 and keeps bookmarks out of the main feed.
+
+## Sharing an essay
+
+`pnpm share [pages/blog/<slug>/index.mdx]` prints a draft and a Bluesky
+composer link. It uses the most recent article by default and sends nothing.
+Review and post once the article is live. Optionally add a `syndication`
+array of public post URLs to its frontmatter. Each becomes a visible
+`u-syndication` link back to the conversation.
