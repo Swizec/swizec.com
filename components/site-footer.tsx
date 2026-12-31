@@ -1,3 +1,4 @@
+import avatar from '../app/assets/swizec-byline.jpg';
 import { SmartLink } from './link';
 
 export function SiteFooter() {
@@ -47,18 +48,21 @@ export function SiteFooter() {
                             <SmartLink href="/press">Press & media</SmartLink>
                             <SmartLink href="/testimonials">Testimonials</SmartLink>
                             <SmartLink href="/letters">Newsletter</SmartLink>
-                            <SmartLink href="https://twitter.com/swizec">Twitter</SmartLink>
-                            <SmartLink href="https://bsky.app/profile/swizec.com">Bluesky</SmartLink>
-                            <SmartLink href="https://github.com/swizec">GitHub</SmartLink>
-                            <SmartLink href="https://www.youtube.com/@SwizecTeller">YouTube</SmartLink>
+                            <SmartLink rel="me" href="https://twitter.com/swizec">Twitter</SmartLink>
+                            <SmartLink rel="me" href="https://bsky.app/profile/swizec.com">Bluesky</SmartLink>
+                            <SmartLink rel="me" href="https://github.com/swizec">GitHub</SmartLink>
+                            <SmartLink rel="me" href="https://www.youtube.com/@SwizecTeller">YouTube</SmartLink>
                             <SmartLink href="/privacy">Privacy policy</SmartLink>
                         </nav>
                     </div>
                 </div>
-                <p className="site-footer-note">
-                    Made with ❤️ by <SmartLink href="/about">Swizec Teller</SmartLink> · ©{' '}
+                <p className="site-footer-note h-card">
+                    Made with ❤️ by{' '}
+                    <SmartLink className="p-name u-url u-uid" href="/">
+                        <img className="u-photo" src={avatar} alt="" width={24} height={24} /> Swizec Teller
+                    </SmartLink> · ©{' '}
                     {new Date().getFullYear()} Swizec LLC ·{' '}
-                    <SmartLink href="mailto:hi@swizec.com">hi@swizec.com</SmartLink>
+                    <SmartLink className="u-email" href="mailto:hi@swizec.com">hi@swizec.com</SmartLink>
                 </p>
             </div>
         </footer>

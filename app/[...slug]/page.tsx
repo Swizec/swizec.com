@@ -109,11 +109,11 @@ export default async function Page() {
 
   const articleContent = (
     <>
-      <h1>{page.title}</h1>
+      <h1 className={isBlogPost ? "p-name" : undefined}>{page.title}</h1>
       {page.subtitle && <p className="article-subtitle">{page.subtitle}</p>}
-      <Byline published={page.published} />
+      <Byline published={page.published} permalink={isBlogPost ? pageUrl : undefined} />
       {isBlogPost && <OldPostNote published={page.published} />}
-      <MDXContent />
+      {isBlogPost ? <div className="e-content"><MDXContent /></div> : <MDXContent />}
       {archiveQuery && (
         <ArticleArchive
           query={archiveQuery}
@@ -126,7 +126,7 @@ export default async function Page() {
           Filed under:{" "}
           {categories.map(({ name, slug }) => (
             <span key={slug}>
-              <SmartLink href={`/categories/${slug}`}>{name}</SmartLink>
+              <SmartLink className="p-category" href={`/categories/${slug}`}>{name}</SmartLink>
             </span>
           ))}
         </p>

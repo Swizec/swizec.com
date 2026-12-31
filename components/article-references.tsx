@@ -199,7 +199,7 @@ export function ArticleReferences({
   }
   return (
     <References.Provider value={{ references, titles, articleRef, active: hovered ?? focused, hover, focus }}>
-      <article ref={articleRef}>{children}</article>
+      <article className="h-entry" ref={articleRef}>{children}</article>
       <aside className="article-sidebar" aria-label="Books and article references">
         {books}
         {citations.length > 0 && <ArticleReferenceWell citations={citations} />}

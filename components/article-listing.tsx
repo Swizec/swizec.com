@@ -1,14 +1,14 @@
 import { getArticlesByPattern, getPagesUnder, type ListedArticle } from '../lib/article-listings';
 import { SmartLink } from './link';
 
-export function ArticleListing({ article }: { article: ListedArticle }) {
+export function ArticleListing({ article, feedEntry = false }: { article: ListedArticle; feedEntry?: boolean }) {
     return (
-        <div className="article-listing">
+        <div className={feedEntry ? 'article-listing h-entry' : 'article-listing'}>
             <h3>
-                <SmartLink href={article.path}>{article.title}</SmartLink>
+                <SmartLink className="p-name u-url" href={article.path}>{article.title}</SmartLink>
             </h3>
             {article.published && (
-                <time dateTime={article.published}>
+                <time className="dt-published" dateTime={article.published}>
                     {new Date(article.published).toLocaleDateString('en-US', {
                         year: 'numeric',
                         month: 'long',
@@ -16,7 +16,7 @@ export function ArticleListing({ article }: { article: ListedArticle }) {
                     })}
                 </time>
             )}
-            {article.description && <p>{article.description}</p>}
+            {article.description && <p className="p-summary">{article.description}</p>}
         </div>
     );
 }

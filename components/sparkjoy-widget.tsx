@@ -25,6 +25,8 @@ export function SparkJoyWidget({
     upCount: ReactNode;
     downCount: ReactNode;
 }) {
+    const permalink = `https://swizec.com${articleUrl.replace(/\/$/, '')}`;
+    const reply = `mailto:hi@swizec.com?subject=${encodeURIComponent('Re: ' + title)}&body=${encodeURIComponent(permalink)}`;
     const [vote, voteAction, votePending] = useActionState(sparkjoyVote, null);
     const [feedback, feedbackAction, feedbackPending] = useActionState(sparkjoyFeedback, null);
     const voteErrors = readFormErrors(vote);
@@ -178,6 +180,7 @@ export function SparkJoyWidget({
                     </p>
                 )}
             </form>
+            <a className="sparkjoy-reply" href={reply}>Reply by email</a>
         </aside>
     );
 }
