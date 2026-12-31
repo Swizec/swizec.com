@@ -44,6 +44,7 @@ async function buildSitemap(): Promise<Buffer> {
     links.unshift(
         { url: '/', lastmod: newest },
         { url: '/blog', lastmod: newest },
+        { url: '/reading' }, // Entries are curated independently of publication dates.
         { url: '/categories', lastmod: newest },
     );
     // Thin category listings waste crawl budget — only categories with a
@@ -68,7 +69,7 @@ let cached: Promise<Buffer> | undefined;
 
 export async function GET(): Promise<Response> {
     cached ??= buildSitemap();
-    return new Response(await cached, {
+    return new Response(new Uint8Array(await cached), {
         headers: {
             'Content-Type': 'application/xml; charset=utf-8',
             'Cache-Control': 'public, max-age=3600, s-maxage=86400',
