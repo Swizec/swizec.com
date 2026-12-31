@@ -1,3 +1,5 @@
+import { socialPosts } from '../lib/social-posts';
+
 type TweetOEmbed = {
   html?: unknown;
 };
@@ -11,7 +13,7 @@ async function fetchTweetHtml(url: string): Promise<string | null> {
   oembedUrl.searchParams.set('dnt', 'true');
 
   try {
-    const response = await fetch(oembedUrl);
+    const response = await fetch(oembedUrl, { signal: AbortSignal.timeout(4_000) });
     if (!response.ok) return null;
 
     const data = (await response.json()) as TweetOEmbed;
@@ -31,7 +33,8 @@ function tweetHtml(url: string) {
 }
 
 export async function TweetEmbed({ url }: { url: string }) {
-  const html = await tweetHtml(url);
+  const saved = socialPosts.get(url);
+  const html = saved ? null : await tweetHtml(url);
 
   return (
     <div className="swizec-embed swizec-embed-tweet">
@@ -39,9 +42,8 @@ export async function TweetEmbed({ url }: { url: string }) {
         <div dangerouslySetInnerHTML={{ __html: html }} />
       ) : (
         <blockquote className="twitter-tweet" data-dnt="true">
-          <p>
-            <a href={url}>{url}</a>
-          </p>
+          {saved && <p style={{ whiteSpace: 'pre-wrap' }}>{saved.text}</p>}
+          <a href={url}>{saved ? 'Swizec Teller on X' : url}</a>
         </blockquote>
       )}
     </div>

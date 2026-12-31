@@ -137,3 +137,13 @@ attributes on the source links. No archive calls run at build or render time.
 The separate `retiredPaths` list is for lost local pages and media only.
 Remove an entry when restoring the original. The proxy uses a temporary
 redirect and drops incoming query strings. Playback depends on Wayback.
+
+## Social embeds
+
+`pnpm article` tries to save text from Swizec's public X and Bluesky embeds
+in `social-posts.json` beside each article. For an older post, run
+`node scripts/archive-social-posts.mjs pages/blog/<slug>/index.mdx`.
+Existing copies are kept. Quotes, replies and media aren't archived. Service
+failures warn and let publication proceed. Saved embeds render their text and
+original links without a server-side provider request. Browser widgets can
+still upgrade them.

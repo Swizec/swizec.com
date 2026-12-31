@@ -4,6 +4,7 @@ import { articleOptions, publishArticle } from '../scripts/new-article.mjs';
 
 const article = 'pages/blog/a-new-article/index.mdx';
 const newsletter = {
+  file: article,
   subject: 'A new article',
   html: '<p>The new article.</p>',
   articleUrl: 'https://swizec.com/blog/a-new-article/',
@@ -15,6 +16,7 @@ function pipeline({ branch = 'master', staged = 1, failure, prepareError, draftE
   const events = [];
   const logs = [];
   const dependencies = {
+    async archive() {},
     run(cmd, args, options) {
       events.push({ kind: 'command', cmd, args, options });
       if (failure?.(cmd, args)) return { status: 1, stdout: '' };
@@ -54,6 +56,20 @@ test('prepares newsletter assets before the manifest and commit; creates the dra
   ]);
   assert.deepEqual(mock.events.find((event) => event.kind === 'prepare').options, { article });
   assert.equal(mock.events.find((event) => event.kind === 'draft').newsletter, newsletter);
+});
+
+test('social archives use the selected article before commit and fail independently', async () => {
+  const mock = pipeline();
+  mock.dependencies.archive = async file => {
+    mock.events.push({ kind: 'archive', file });
+    throw new Error('archive unavailable');
+  };
+  assert.deepEqual(await publishArticle({}, mock.dependencies), draft);
+  const position = mock.events.findIndex(event => event.kind === 'archive');
+  assert.equal(mock.events[position].file, newsletter.file);
+  assert.equal(mock.events[position - 1].kind, 'prepare');
+  assert.equal(mock.events[position + 1].args[0], 'scripts/build-image-manifest.mjs');
+  assert.match(mock.logs.join('\n'), /Social post archive skipped: archive unavailable/);
 });
 
 test('commit uses explicit output pathspecs, leaving unrelated staged changes alone', async () => {
