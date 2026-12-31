@@ -152,6 +152,10 @@ export default async function Page() {
 
   return (
     <>
+      {isBlogPost && page.published && Date.parse(page.published) <= Date.now() &&
+        process.env.WEBMENTION_ENABLED === "1" && process.env.POSTGRES_URL && (
+          <link rel="webmention" href={`${SITE_URL}/webmention`} />
+        )}
       {isBlogPost && (
         <JsonLd
           item={blogPostingJsonLd({

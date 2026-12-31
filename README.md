@@ -177,3 +177,26 @@ to posts later deleted. A failed refresh leaves publication unblocked.
 Add a `syndication` array of public post URLs to an essay's frontmatter to
 link other networks. Explicit Bluesky URLs replace the automatic Bluesky
 matches for that essay. Use `syndication: []` to suppress them all.
+
+## Private Webmention pilot
+
+The receiver is off by default. To start measuring, set `POSTGRES_URL` for
+the intended database and run `pnpm webmentions --setup` once. Deploy with
+that database and `WEBMENTION_ENABLED=1` to advertise `/webmention` on
+published articles. Unset the flag and redeploy to stop receiving.
+
+Run `pnpm webmentions` against the same database to see active source/article
+pairs verified in the last 30 days, distinct articles and source hosts.
+An old article can receive new mentions. Old backlinks are only counted if
+someone sends or resends a notification and the source still links here.
+A 202 response means queued for verification. A removed link or a 410 on
+recheck removes that pair. The report counts unique pairs, so retries
+refresh the timestamp without inflating the count.
+
+The database keeps the source hostname, a digest of its URL, the canonical
+article URL and timestamps. The 30-day window filters the report and does
+not delete older pairs. Request limits use hashed client keys in ten-minute
+windows. There is no public mention list or outbound sender.
+
+`pnpm test:webmentions` uses a disposable local cluster and requires
+`initdb`, `postgres` and `psql` on PATH.
