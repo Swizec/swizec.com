@@ -1,8 +1,9 @@
+import type { ArchivedVersion } from './archived-links.ts';
 import { guardedFetch } from 'guarded-fetch';
 import { decodeHTML } from 'entities';
 import { extractPdfReferenceTitle } from './pdf-reference-title.ts';
 
-export type ArticleReference = { number: number; href: string; title: string };
+export type ArticleReference = { number: number; href: string; title: string; archive?: ArchivedVersion };
 type SourcePage = {
     title: string;
     _meta: { path: string };

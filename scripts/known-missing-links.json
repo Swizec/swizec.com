@@ -16,30 +16,6 @@
   "/blog-analysis-charts/blog.html": [
     "pages/blog/i-want-to-analyze-your-blog/index.mdx"
   ],
-  "/blog/projects-portfolio": [
-    "pages/blog/a-portfolio-is-born/index.mdx"
-  ],
-  "/code/firefox-scaling-quirk.html": [
-    "pages/blog/firefoxs-funny-css3-image-scaling-quirk/index.mdx"
-  ],
-  "/code/styledButton": [
-    "pages/blog/jquery-imageless-buttons-a-la-google-get-an-update/index.mdx",
-    "pages/blog/jquery-imageless-buttons-a-la-google-take-two/index.mdx",
-    "pages/blog/jquery-imageless-buttons-a-la-google/index.mdx",
-    "pages/blog/what-are-you-proud-of/index.mdx"
-  ],
-  "/code/styledButton/FF2_example.png": [
-    "pages/blog/jquery-imageless-buttons-a-la-google-take-two/index.mdx"
-  ],
-  "/code/styledButton/example.png": [
-    "pages/blog/jquery-imageless-buttons-a-la-google/index.mdx"
-  ],
-  "/code/styledButton/ie6_example.png": [
-    "pages/blog/jquery-imageless-buttons-a-la-google-take-two/index.mdx"
-  ],
-  "/code/styledButton/normal_example.png": [
-    "pages/blog/jquery-imageless-buttons-a-la-google-take-two/index.mdx"
-  ],
   "/computers.jpg": [
     "pages/blog/computers-used-to-work-in-the-90s/index.mdx"
   ],
@@ -101,14 +77,6 @@
     "pages/blog/daily-sketch-1/index.mdx",
     "pages/blog/dnevna-skica-st1/index.mdx"
   ],
-  "/includes/editor_upload/Image/sneeks/01_thumb.jpg": [
-    "pages/blog/del-1/index.mdx",
-    "pages/blog/issue-1/index.mdx"
-  ],
-  "/includes/editor_upload/Image/sneeks/05_prev.jpg": [
-    "pages/blog/october/index.mdx",
-    "pages/blog/oktober/index.mdx"
-  ],
   "/includes/editor_upload/Image/sneeks/3_1.jpg": [
     "pages/blog/holy-crap/index.mdx",
     "pages/blog/kristusove-gate/index.mdx"
@@ -126,10 +94,6 @@
     "pages/blog/colouring/index.mdx"
   ],
   "/includes/editor_upload/Image/tablet_1.png": [
-    "pages/blog/intuos-2/index.mdx",
-    "pages/blog/intuos/index.mdx"
-  ],
-  "/includes/editor_upload/Image/tablet_1_t.png": [
     "pages/blog/intuos-2/index.mdx",
     "pages/blog/intuos/index.mdx"
   ],

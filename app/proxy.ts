@@ -1,4 +1,5 @@
 import { allPages } from 'content-collections';
+import { retiredPaths } from '../lib/archived-links';
 import { slugify } from '../lib/categories';
 import { redirectDestination, redirectKey, siteRedirects } from '../lib/site-redirects';
 import redirectsFile from '../static/_redirects?raw';
@@ -9,6 +10,12 @@ export default async function proxy(req: Request, next: () => Promise<Response>)
     const url = new URL(req.url);
     const dest = redirectDestination(url, redirectMap);
     if (dest) return Response.redirect(dest.href, 301);
+
+    // Never pass query parameters or POST bodies to the archive.
+    const snapshot = retiredPaths.get(redirectKey(url.pathname));
+    if (snapshot && (req.method === 'GET' || req.method === 'HEAD')) {
+        return Response.redirect(snapshot, 302);
+    }
 
     // Legacy category URLs used the lowercased name with literal spaces
     // (/categories/front%20end/); canonical form is the dash slug. Redirect

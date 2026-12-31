@@ -793,6 +793,11 @@ article a.article-reference-link:is(:hover, :focus-visible, .is-active) .article
   white-space: nowrap;
 }
 
+.article-references-footer .archived-copy {
+  display: inline-block;
+  margin: 0 0 0.6rem 2.5rem;
+}
+
 .article-references-footer {
   margin-top: 2.5rem;
 }

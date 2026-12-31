@@ -8,6 +8,7 @@ import { pathToFileURL } from 'node:url';
 import { guardedFetch } from 'guarded-fetch';
 import matter from 'gray-matter';
 import { mdxToHast } from 'satteri';
+import { retiredPaths } from '../lib/archived-links.ts';
 import { redirectDestination, redirectKey, siteRedirects } from '../lib/site-redirects.ts';
 
 const site = 'https://swizec.com';
@@ -79,7 +80,7 @@ function assetExists(file, href, key) {
 
 export function audit(known = {}) {
     const pages = [];
-    const routes = new Set(['/', '/blog', '/categories', '/favicon.ico']);
+    const routes = new Set([...retiredPaths.keys(), '/', '/blog', '/categories', '/favicon.ico']);
     const topicFeeds = fileExists('app/categories/[categorySlug]/rss.xml/route.ts');
     const refs = [];
     for (const file of globSync('app/**/{route.ts,page.tsx}')) {

@@ -36,9 +36,13 @@ export function ReferenceLink({
   if (!context) return <SmartLink className={className} {...props} />
   const { active, hover, focus } = context
   const highlight = { number, preview }
+  const archive = context.references[number - 1]?.archive
   return (
     <SmartLink
       {...props}
+      data-originalurl={archive?.original}
+      data-versionurl={archive?.snapshot}
+      data-versiondate={archive?.linked}
       className={active?.number === number ? `${className} is-active` : className}
       onMouseEnter={() => hover(highlight)}
       onMouseLeave={() => hover(null)}
@@ -80,6 +84,11 @@ export function ArticleReferenceList() {
         {context.references.map(reference => (
           <li key={reference.number} data-source-number={reference.number}>
             <ReferenceSource reference={reference} />
+            {reference.archive && (
+              <a className="archived-copy" href={reference.archive.snapshot}>
+                Archived copy · <time dateTime={reference.archive.captured}>{reference.archive.captured}</time>
+              </a>
+            )}
           </li>
         ))}
       </ol>
