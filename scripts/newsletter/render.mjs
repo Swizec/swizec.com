@@ -52,8 +52,11 @@ function linkImages(node, articleUrl, insideLink = false) {
 function sparkJoyHtml(articleUrl) {
   // Liquid must remain literal inside the href so Kit can personalize it.
   // Spans also work when the marker occurs inside a Markdown paragraph.
-  const buttons = [['thumbsdown', '👎', 'No, I did not enjoy this email'], ['thumbsup', '👍', 'Yes, I enjoyed this email']]
-    .map(([vote, emoji, label]) => `<a href="${escapeHtml(articleUrl)}?vote=${vote}&amp;email={{ subscriber.email_address | url_encode }}#feedback" aria-label="${label}" style="display:inline-block;padding:12px 20px;font-size:36px;line-height:48px;text-decoration:none;">${emoji}</a>`)
+  const buttons = [
+    ['thumbsdown', 'sparkjoy_down', '👎', 'No, I did not enjoy this email'],
+    ['thumbsup', 'sparkjoy_up', '👍', 'Yes, I enjoyed this email'],
+  ]
+    .map(([vote, content, emoji, label]) => `<a href="${escapeHtml(articleUrl)}?vote=${vote}&amp;utm_content=${content}&amp;email={{ subscriber.email_address | url_encode }}#feedback" aria-label="${label}" style="display:inline-block;padding:12px 20px;font-size:36px;line-height:48px;text-decoration:none;">${emoji}</a>`)
     .join('');
   return `<span style="display:block;text-align:center;margin:24px 0;"><span style="display:block;font-size:22px;font-weight:bold;">Did you enjoy this email?</span>${buttons}</span>`;
 }

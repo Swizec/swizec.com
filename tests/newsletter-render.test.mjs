@@ -41,9 +41,12 @@ test('newsletter personalization and SparkJoy are executable Liquid and HTML', a
   assert.match(html, /\{% if subscriber.first_name != blank %\}/);
   assert.match(html, /\{% else %\}Friend\{% endif %\}/);
   assert.match(html, /Did you enjoy this email\?/);
-  for (const vote of ['thumbsdown', 'thumbsup']) {
-    assert.ok(html.includes(`href="${articleUrl}?vote=${vote}&amp;email={{ subscriber.email_address | url_encode }}#feedback"`));
-  }
+  const { links } = inspectImages(html);
+  assert.deepEqual(links, [
+    `${articleUrl}?vote=thumbsdown&utm_content=sparkjoy_down&email={{ subscriber.email_address | url_encode }}#feedback`,
+    `${articleUrl}?vote=thumbsup&utm_content=sparkjoy_up&email={{ subscriber.email_address | url_encode }}#feedback`,
+    articleUrl,
+  ]);
   assert.doesNotMatch(html, /\[sparkjoy\||&lt;(?:div|span|a)|&quot;\{%/);
   assert.match(html, /PS: you can/);
 });
