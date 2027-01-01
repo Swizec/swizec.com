@@ -162,21 +162,53 @@ and keeps bookmarks out of the main feed.
 composer link. It uses the most recent article by default and sends nothing.
 Review and post once the article is live.
 
-The next `pnpm article` run checks Swizec's latest 100 public Bluesky feed
-items and saves new links in `pages/blog/syndication.json` with the other
-publishing outputs. The site renders these as visible `u-syndication` links.
-To refresh sooner, run `pnpm syndication` and commit the updated index.
-For older shares use `pnpm syndication --pages 10` (maximum 20 pages).
-This command only reads the public feed and updates the local file.
+Publish the essay, wait for its URL to work and share it. The next
+`pnpm article` run automatically checks for earlier shares, including
+Swizec's latest 100 public Bluesky feed items. It commits new links in
+`pages/blog/syndication.json` with that essay. They appear as visible
+`u-syndication` links when the next essay deploys.
 
-A match is an original post with a facet or link card pointing to a single
-blog article on its publication day or either of the next two UTC days.
-The index keeps previous matches when they leave the feed, including links
-to posts later deleted. A failed refresh leaves publication unblocked.
+An optional `pnpm syndication` refresh updates the local index between
+essays. For older Bluesky shares use `pnpm syndication --pages 10`
+(maximum 20 pages).
+
+Both commands can also check X and LinkedIn. Enable each separately in your
+local `.env.local` file. No credentials are needed to build or serve the site.
+
+- Set `SYNDICATION_X_BEARER_TOKEN` to an X app bearer token to enable
+  [paid search](https://docs.x.com/x-api/getting-started/pricing). Each
+  refresh uses [full-archive search](https://docs.x.com/x-api/posts/search-all-posts)
+  to check the 10 newest matches from the last 30 days. It looks for
+  @Swizec posts linking to swizec.com and verifies the public author.
+  Overlapping searches on different days can incur repeat charges.
+- Set `SYNDICATION_LINKEDIN_ACCESS_TOKEN`, `LINKEDIN_PERSON_URN`
+  (`urn:li:person:<id>`) and `LINKEDIN_VERSION` (supported `YYYYMM`) to
+  check the latest 100 posts. LinkedIn restricts personal post reads to
+  [approved apps with `r_member_social`](https://learn.microsoft.com/en-us/linkedin/marketing/community-management/shares/posts-api).
+
+For a free offline backfill, unpack your [X archive](https://help.x.com/en/managing-your-account/how-to-download-your-x-archive)
+or [LinkedIn export](https://www.linkedin.com/help/linkedin/answer/a1645616)
+outside the repo. Use either option or both together.
+
+```sh
+pnpm syndication --x-archive /path/to/x/data --linkedin-csv /path/to/Shares.csv
+git diff -- pages/blog/syndication.json
+```
+
+An import skips all network requests. Review the URLs before committing,
+especially for X where the archive cannot confirm current visibility.
+LinkedIn rows must say Public or Anyone. Ambiguous visibility such as
+`MEMBER_NETWORK` and unexpanded short links can leave no matches.
+
+A match links one article on its publication day or within the following
+30 UTC days. This compares the share date to the article date, even when
+importing an older archive. Only social permalinks go in the index. The index keeps
+older matches, even for later deletions. Remove stale links there. A failed
+provider emits a warning and leaves publishing and other providers running.
 
 Add a `syndication` array of public post URLs to an essay's frontmatter to
-link other networks. Explicit Bluesky URLs replace the automatic Bluesky
-matches for that essay. Use `syndication: []` to suppress them all.
+override matches for those networks. X and Twitter count as the same
+network. Use `syndication: []` to suppress them all.
 
 ## Private Webmention pilot
 
