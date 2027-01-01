@@ -123,3 +123,17 @@ Download the `link-report` artifact or run
 `pnpm --silent links --external --limit 50 --json` to reproduce a batch.
 Only 404 and 410 count as missing. Confirm findings before editing a post.
 These external checks never gate publishing or run during a site build.
+
+## Archived references
+
+Use `node scripts/find-snapshot.mjs URL YYYY-MM-DD` with a public URL and
+an article's publication date. This only asks the Wayback availability index
+for an existing capture. Inspect the result before adding it to
+`lib/archived-links.ts`. For external sources, key it by citing article and
+original URL so later citations can use different versions. Readers get a
+dated link under References, plus [Robust Links](https://robustlinks.org/spec/)
+attributes on the source links. No archive calls run at build or render time.
+
+The separate `retiredPaths` list is for lost local pages and media only.
+Remove an entry when restoring the original. The proxy uses a temporary
+redirect and drops incoming query strings. Playback depends on Wayback.

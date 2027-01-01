@@ -4,6 +4,7 @@ import type { Metadata } from "@timber-js/app/server"
 import type React from "react"
 import { metadataFromFrontmatter, dateValue } from "../mdx-metadata"
 import { parseCategories } from "../../lib/categories"
+import { archivedVersion } from "../../lib/archived-links"
 import { heroUrl } from "../../lib/hero-asset.mjs"
 import {
   SITE_URL,
@@ -88,7 +89,12 @@ export default async function Page() {
 
   // URL format matches what index-articles.ts stores: /blog/slug/
   const articleUrl = `/${page._meta.path.replace(/\/index$/, "")}/`
-  const references = articleReferences.length ? resolveLocalReferenceTitles(articleReferences, articleUrl, allPages) : []
+  const references = articleReferences.length
+    ? resolveLocalReferenceTitles(articleReferences, articleUrl, allPages).map(reference => ({
+        ...reference,
+        archive: archivedVersion(reference.href, articleUrl, page.published),
+      }))
+    : []
 
   // Listing pages (archive frontmatter): MDX body is the intro copy, the
   // paginated listing is appended, and the time-jump rail replaces books.
