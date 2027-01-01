@@ -1383,6 +1383,45 @@ a.button:hover {
   padding: 0.8rem 1rem;
 }
 
+.later-citations {
+  margin-block: 2.5rem;
+  scroll-margin-top: calc(var(--site-header-height) + 1rem);
+}
+
+.later-citations h2 {
+  font-size: var(--font-size-xl);
+}
+
+.later-citations ul {
+  list-style: none;
+  padding: 0;
+  margin: 0.75rem 0;
+}
+
+.later-citations li {
+  display: grid;
+  grid-template-columns: 7rem 1fr;
+  gap: 0.5rem;
+  padding-block: 0.45rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.later-citations time {
+  line-height: 1.8rem;
+}
+
+.later-citations summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+@media (max-width: 600px) {
+  .later-citations li {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+}
+
 /* ---------- Archive: listing, filter note, pagination ---------- */
 
 .archive-filter-note {
@@ -1692,6 +1731,8 @@ a.button,
 .archive-filter-note,
 .archive-filter-note :is(strong, a),
 .old-post-note,
+.old-post-note a,
+.sparkjoy-reply,
 .sparkjoy,
 .sparkjoy :is(p, label, legend):not(.sparkjoy-error) {
   color: var(--color-on-light);

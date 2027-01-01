@@ -1,9 +1,9 @@
 import { defineCollection, defineConfig } from '@content-collections/core';
 import { z } from 'zod';
+import { extractArticleReferences } from './lib/extract-article-references.mjs';
 
-// Metadata-only collection: validates frontmatter and builds a typed index.
-// Actual MDX rendering goes through Vite's @mdx-js/rollup pipeline via
-// import.meta.glob in the catch-all route — RSC-compatible.
+// Validate frontmatter and index citations. The route still renders each
+// MDX body lazily through Vite rather than loading the entire archive.
 const pages = defineCollection({
   name: 'pages',
   directory: 'pages',
@@ -29,6 +29,13 @@ const pages = defineCollection({
     archive_heading: z.string().optional(),
     content: z.string(),
   }),
+  async transform(page, { cache }) {
+    const articleReferences = page._meta.path.startsWith('blog/')
+      ? await cache(page.content, (source) =>
+          extractArticleReferences(source, `pages/${page._meta.filePath}`))
+      : [];
+    return { ...page, articleReferences };
+  },
 });
 
 export default defineConfig({

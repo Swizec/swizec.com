@@ -21,7 +21,7 @@ import { ArticleArchive } from "../../components/article-archive"
 import { ArchiveSidebar } from "../../components/archive-sidebar"
 import { SmartLink } from "../../components/link"
 import { SparkJoy } from "../../components/sparkjoy"
-import { OldPostNote } from "../../components/old-post-note"
+import { LaterCitations, OldPostNote } from "../../components/old-post-note"
 import { parseArchiveFrontmatter } from "../../lib/article-archive"
 import { withArchiveTime } from "../../lib/archive-metadata"
 import { ArticleReferences, ArticleReferenceList } from "../../components/article-references"
@@ -112,7 +112,7 @@ export default async function Page() {
       <h1 className={isBlogPost ? "p-name" : undefined}>{page.title}</h1>
       {page.subtitle && <p className="article-subtitle">{page.subtitle}</p>}
       <Byline published={page.published} permalink={isBlogPost ? pageUrl : undefined} />
-      {isBlogPost && <OldPostNote published={page.published} />}
+      {isBlogPost && <OldPostNote articleUrl={articleUrl} published={page.published} />}
       {isBlogPost ? <div className="e-content"><MDXContent /></div> : <MDXContent />}
       {archiveQuery && (
         <ArticleArchive
@@ -132,6 +132,7 @@ export default async function Page() {
         </p>
       )}
       {isBlogPost && <SparkJoy articleUrl={articleUrl} title={page.title} />}
+      {isBlogPost && <LaterCitations articleUrl={articleUrl} published={page.published} />}
       {isBlogPost && (
         <NewsletterSignup formKey={page.content_upgrade ?? undefined} />
       )}

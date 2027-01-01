@@ -57,7 +57,7 @@ function element(tagName, className, children) {
   return { type: 'element', tagName, properties: { className }, children };
 }
 
-export function satteriArticleReferences() {
+export function satteriArticleReferences(onReferences) {
   return ({ fileURL }) => {
     // Compile-time scoping keeps standalone pages, RSS, and newsletters intact.
     const articlePath = fileURL?.pathname.match(/\/pages\/(blog\/.+)\.mdx?$/)?.[1];
@@ -123,6 +123,8 @@ export function satteriArticleReferences() {
       mdxJsxTextElement: { filter: ['a'], visit },
       mdxJsxFlowElement: { filter: ['a'], visit },
       after(root, ctx) {
+        // The content index only needs the reference data, not a rendered page.
+        if (onReferences) return onReferences(references);
         ctx.appendChild(root, esm(`export const articleReferences = ${JSON.stringify(references)};`));
         ctx.appendChild(root, esm(`export const articleCitations = ${JSON.stringify(citations)};`));
       },
