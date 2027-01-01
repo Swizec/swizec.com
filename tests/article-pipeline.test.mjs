@@ -17,6 +17,7 @@ function pipeline({ branch = 'master', staged = 1, failure, prepareError, draftE
   const logs = [];
   const dependencies = {
     async archive() {},
+    async sync() { return 0; },
     run(cmd, args, options) {
       events.push({ kind: 'command', cmd, args, options });
       if (failure?.(cmd, args)) return { status: 1, stdout: '' };
@@ -70,6 +71,18 @@ test('social archives use the selected article before commit and fail independen
   assert.equal(mock.events[position - 1].kind, 'prepare');
   assert.equal(mock.events[position + 1].args[0], 'scripts/build-image-manifest.mjs');
   assert.match(mock.logs.join('\n'), /Social post archive skipped: archive unavailable/);
+});
+
+test('refreshes syndication before staging pages and continues if Bluesky is unavailable', async () => {
+  const mock = pipeline();
+  mock.dependencies.sync = async () => {
+    mock.events.push({ kind: 'sync' });
+    throw new Error('offline');
+  };
+  assert.deepEqual(await publishArticle({}, mock.dependencies), draft);
+  const sync = mock.events.findIndex(event => event.kind === 'sync');
+  assert.ok(sync >= 0 && sync < mock.events.findIndex(event => event.args?.[0] === 'add'));
+  assert.match(mock.logs.join('\n'), /Syndication refresh skipped: offline/);
 });
 
 test('commit uses explicit output pathspecs, leaving unrelated staged changes alone', async () => {

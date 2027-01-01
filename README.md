@@ -155,3 +155,25 @@ the destination, author and title, the citing essay's slug and a short quote
 from that essay. Its publication date determines the order. The permalink
 is `/reading#<id>`. The separate feed at `/reading/rss.xml` opens the originals
 and keeps bookmarks out of the main feed.
+
+## Sharing an essay
+
+`pnpm share [pages/blog/<slug>/index.mdx]` prints a draft and a Bluesky
+composer link. It uses the most recent article by default and sends nothing.
+Review and post once the article is live.
+
+The next `pnpm article` run checks Swizec's latest 100 public Bluesky feed
+items and saves new links in `pages/blog/syndication.json` with the other
+publishing outputs. The site renders these as visible `u-syndication` links.
+To refresh sooner, run `pnpm syndication` and commit the updated index.
+For older shares use `pnpm syndication --pages 10` (maximum 20 pages).
+This command only reads the public feed and updates the local file.
+
+A match is an original post with a facet or link card pointing to a single
+blog article on its publication day or either of the next two UTC days.
+The index keeps previous matches when they leave the feed, including links
+to posts later deleted. A failed refresh leaves publication unblocked.
+
+Add a `syndication` array of public post URLs to an essay's frontmatter to
+link other networks. Explicit Bluesky URLs replace the automatic Bluesky
+matches for that essay. Use `syndication: []` to suppress them all.

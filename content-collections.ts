@@ -15,6 +15,8 @@ const pages = defineCollection({
     published: z.coerce.date().transform((d) => d.toISOString()).optional(),
     publishedAt: z.string().optional(),
     categories: z.string().optional(),
+    // Links to published copies, added after sharing an article elsewhere.
+    syndication: z.array(z.httpUrl()).optional(),
     redirect_from: z.array(z.string()).optional(),
     hero: z.string().optional(),
     image: z.string().optional(),

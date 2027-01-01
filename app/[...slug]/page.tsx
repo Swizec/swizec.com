@@ -21,6 +21,7 @@ import { BookSidebar } from "../../components/book-sidebar"
 import { ArticleArchive } from "../../components/article-archive"
 import { ArchiveSidebar } from "../../components/archive-sidebar"
 import { SmartLink } from "../../components/link"
+import { SyndicationLinks } from "../../components/syndication-links"
 import { SparkJoy } from "../../components/sparkjoy"
 import { LaterCitations, OldPostNote } from "../../components/old-post-note"
 import { parseArchiveFrontmatter } from "../../lib/article-archive"
@@ -137,6 +138,7 @@ export default async function Page() {
           ))}
         </p>
       )}
+      {isBlogPost && <SyndicationLinks path={`/${path}`} urls={page.syndication} />}
       {isBlogPost && <SparkJoy articleUrl={articleUrl} title={page.title} />}
       {isBlogPost && <LaterCitations articleUrl={articleUrl} published={page.published} />}
       {isBlogPost && (

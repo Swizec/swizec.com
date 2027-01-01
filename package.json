@@ -9,10 +9,12 @@
     "preview": "vite preview",
     "links": "node --experimental-strip-types scripts/check-links.mjs",
     "images": "node scripts/build-image-manifest.mjs",
+    "share": "node scripts/share-article.mjs",
+    "syndication": "node scripts/sync-syndication.mjs",
     "article": "node scripts/new-article.mjs",
     "newsletter": "node scripts/create-newsletter.mjs",
     "newsletter:preview": "node scripts/preview-newsletter.mjs",
-    "test:newsletter": "node --experimental-strip-types --test tests/newsletter-*.test.mjs tests/article-pipeline.test.mjs tests/social-posts.test.mjs",
+    "test:newsletter": "node --experimental-strip-types --test tests/newsletter-*.test.mjs tests/article-pipeline.test.mjs tests/social-posts.test.mjs tests/share-article.test.mjs tests/syndication.test.mjs",
     "backfill-sparkjoy": "node scripts/backfill-sparkjoy-counts.mjs",
     "test:sparkjoy": "node --experimental-strip-types --test tests/sparkjoy-rate-limit.test.mjs",
     "test:markdown": "node --experimental-strip-types --test tests/newsletter-cleanup.test.mjs tests/markdown-tables.test.mjs tests/article-references.test.mjs tests/reference-titles.test.mjs tests/pdf-reference-title.test.mjs tests/reference-layout.test.mjs tests/image-navigation.test.mjs tests/rss.test.mjs tests/site-redirects.test.mjs tests/later-citations.test.mjs tests/archived-links.test.mjs tests/reading.test.mjs"

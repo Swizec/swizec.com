@@ -3,7 +3,7 @@
 //
 //   1. fix-images       — download remote images into the article's img/ folder
 //   2. index-articles   — embed new articles in Postgres for related articles
-//   3. newsletter assets — render the email and save social embed text if available
+//   3. newsletter assets — render the email, save embed text and discover earlier shares
 //   4. image manifest   — refresh dimensions + LQIP, including the new images
 //   5. git              — commit pages/ + the manifest and push the current branch
 //   6. ConvertKit draft — create a private, unscheduled newsletter after the push
@@ -16,6 +16,7 @@ import { pathToFileURL } from 'node:url';
 import { loadNewsletterEnv, prepareNewsletter } from './newsletter/prepare.mjs';
 import { createNewsletterDraft } from './newsletter/kit.mjs';
 import { archiveSocialPosts } from './archive-social-posts.mjs';
+import { syncSyndication } from './sync-syndication.mjs';
 
 export function articleOptions(args) {
   const options = { message: 'Update articles' };
@@ -38,6 +39,7 @@ export async function publishArticle({ message = 'Update articles', article } = 
   run = spawnSync,
   prepare = prepareNewsletter,
   archive = archiveSocialPosts,
+  sync = syncSyndication,
   createDraft = createNewsletterDraft,
   log = console.log,
 } = {}) {
@@ -69,6 +71,11 @@ export async function publishArticle({ message = 'Update articles', article } = 
           await archive(newsletter.file, { log });
         } catch (error) {
           log(`⚠ Social post archive skipped: ${error.message}`);
+        }
+        try {
+          log(`Added ${await sync()} Bluesky link(s) to earlier essays.`);
+        } catch (error) {
+          log(`⚠ Syndication refresh skipped: ${error.message}. Retry with pnpm syndication.`);
         }
       },
       hint: 'fix the rendering error and rerun the same `pnpm article` command',
