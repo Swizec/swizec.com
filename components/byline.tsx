@@ -14,17 +14,15 @@ export function Byline({ published, permalink }: { published?: string; permalink
     );
     return (
         <div className="byline">
-            <img src={avatar} alt="Swizec Teller" width={44} height={44} />
-            <div>
-                <span className="byline-name">
-                    <SmartLink className={permalink ? "p-author h-card" : undefined} href="/about" rel="author">
-                        Swizec Teller
-                    </SmartLink>
-                </span>
-                <span className="byline-meta">
-                    {date && permalink ? <a className="u-url" href={permalink}>{date}</a> : date || 'A geek with a hat'}
-                </span>
-            </div>
+            <span className={permalink ? 'byline-name p-author h-card' : 'byline-name'}>
+                <img className={permalink ? 'u-photo' : undefined} src={avatar} alt="" width={44} height={44} />
+                <SmartLink className={permalink ? 'p-name u-url' : undefined} href="/about" rel="author">
+                    Swizec Teller
+                </SmartLink>
+            </span>
+            <span className="byline-meta">
+                {date && permalink ? <a className="u-url" href={permalink}>{date}</a> : date || 'A geek with a hat'}
+            </span>
         </div>
     );
 }

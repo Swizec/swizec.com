@@ -1,4 +1,5 @@
 import avatar from '../app/assets/swizec-byline.jpg';
+import { AUTHOR_BLURB } from '../lib/structured-data';
 import { SmartLink } from './link';
 
 export function SiteFooter() {
@@ -63,6 +64,8 @@ export function SiteFooter() {
                     </SmartLink> · ©{' '}
                     {new Date().getFullYear()} Swizec LLC ·{' '}
                     <SmartLink className="u-email" href="mailto:hi@swizec.com">hi@swizec.com</SmartLink>
+                    <br />
+                    <span className="p-note">{AUTHOR_BLURB}.</span>
                 </p>
             </div>
         </footer>

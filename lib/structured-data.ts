@@ -34,7 +34,7 @@ const PERSON = {
     ],
 } satisfies Person;
 
-const AUTHOR_BLURB =
+export const AUTHOR_BLURB =
     'Swizec shares software engineering lessons from production in his books, articles, talks, and workshops';
 
 export function personJsonLd(image?: string): WithContext<Person> {
