@@ -162,20 +162,25 @@ and keeps bookmarks out of the main feed.
 composer link. It uses the most recent article by default and sends nothing.
 Review and post once the article is live.
 
-The next `pnpm article` run checks Swizec's latest 100 public Bluesky feed
-items and saves new links in `pages/blog/syndication.json` with the other
-publishing outputs. The site renders these as visible `u-syndication` links.
-To refresh sooner, run `pnpm syndication` and commit the updated index.
-For older Bluesky shares use `pnpm syndication --pages 10` (maximum 20 pages).
+Publish the essay, wait for its URL to work and share it. The next
+`pnpm article` run automatically checks for earlier shares, including
+Swizec's latest 100 public Bluesky feed items. It commits new links in
+`pages/blog/syndication.json` with that essay. They appear as visible
+`u-syndication` links when the next essay deploys.
+
+An optional `pnpm syndication` refresh updates the local index between
+essays. For older Bluesky shares use `pnpm syndication --pages 10`
+(maximum 20 pages).
 
 Both commands can also check X and LinkedIn. Enable each separately in your
 local `.env.local` file. No credentials are needed to build or serve the site.
 
 - Set `SYNDICATION_X_BEARER_TOKEN` to an X app bearer token to enable
   [paid search](https://docs.x.com/x-api/getting-started/pricing). Each
-  refresh checks up to 10 recent posts by @Swizec linking to swizec.com
-  and verifies the public author. [Recent search](https://docs.x.com/x-api/posts/search-recent-posts)
-  covers seven days. Run the refresh within a week of sharing.
+  refresh uses [full-archive search](https://docs.x.com/x-api/posts/search-all-posts)
+  to check the 10 newest matches from the last 30 days. It looks for
+  @Swizec posts linking to swizec.com and verifies the public author.
+  Overlapping searches on different days can incur repeat charges.
 - Set `SYNDICATION_LINKEDIN_ACCESS_TOKEN`, `LINKEDIN_PERSON_URN`
   (`urn:li:person:<id>`) and `LINKEDIN_VERSION` (supported `YYYYMM`) to
   check the latest 100 posts. LinkedIn restricts personal post reads to
@@ -195,8 +200,9 @@ especially for X where the archive cannot confirm current visibility.
 LinkedIn rows must say Public or Anyone. Ambiguous visibility such as
 `MEMBER_NETWORK` and unexpanded short links can leave no matches.
 
-A match links one article on its publication day or either of the next
-two UTC days. Only the social permalinks go in the index. The index keeps
+A match links one article on its publication day or within the following
+30 UTC days. This compares the share date to the article date, even when
+importing an older archive. Only social permalinks go in the index. The index keeps
 older matches, even for later deletions. Remove stale links there. A failed
 provider emits a warning and leaves publishing and other providers running.
 

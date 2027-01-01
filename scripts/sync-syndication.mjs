@@ -93,7 +93,7 @@ export async function syncSyndication({
     } else {
         sources.push(blueskyShares(fetchImpl, pages));
         if (env.SYNDICATION_X_BEARER_TOKEN) {
-            sources.push(xShares({ token: env.SYNDICATION_X_BEARER_TOKEN, fetchImpl }));
+            sources.push(xShares({ token: env.SYNDICATION_X_BEARER_TOKEN, fetchImpl, now }));
         }
         if (env.SYNDICATION_LINKEDIN_ACCESS_TOKEN) {
             sources.push(linkedinShares({
@@ -116,9 +116,10 @@ export async function syncSyndication({
             const slug = articleSlug(links);
             if (!slug) continue;
             const published = await publicationTime(directory, slug);
-            // A retrospective link months later isn't a syndicated copy.
+            // Compare publication with the share itself, independently of
+            // when the next article run happens to find it.
             const days = Math.floor(time / day) - Math.floor(published / day);
-            if (!(published <= now && time <= now && days >= 0 && days <= 2)) continue;
+            if (!(published <= now && time <= now && days >= 0 && days <= 30)) continue;
             const urls = index['/blog/' + slug] ??= [];
             if (urls.includes(url)) continue;
             urls.push(url);

@@ -75,7 +75,7 @@ export async function publishArticle({ message = 'Update articles', article } = 
         try {
           log(`Added ${await sync({ env: process.env, log })} syndication link(s) to earlier essays.`);
         } catch (error) {
-          log(`⚠ Syndication refresh skipped: ${error.message}. Retry with pnpm syndication.`);
+          log(`⚠ Syndication refresh skipped: ${error.message}. The next article run will retry.`);
         }
       },
       hint: 'fix the rendering error and rerun the same `pnpm article` command',

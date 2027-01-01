@@ -93,7 +93,6 @@ test('ignores reposts, replies, mismatched identities, ambiguous links and unrel
     const feed = [
         otherAuthor, badRecord, row('bad/key'), { ...row('repost'), reason: {} }, row('reply', { reply: {} }),
         row('roundup', { facets: [facet(article), facet(article + '-2')] }),
-        row('reference', { createdAt: '2026-03-04T00:00:00Z' }),
         row('early', { createdAt: '2026-02-28T15:00:00Z' }),
         row('quote', { facets: [], embed: { record: { external: { uri: article } } } }),
         ...['https://swizec.com.example/blog/example', 'https://elsewhere.test@swizec.com/blog/example',
@@ -103,6 +102,41 @@ test('ignores reposts, replies, mismatched identities, ambiguous links and unrel
     ];
     assert.equal(await sync(async () => Response.json({ feed })), 0);
     assert.deepEqual(await read(), {});
+});
+
+test('the next refresh 21 days later picks up delayed X and Bluesky posts exactly once', async t => {
+    const { sync, read } = await fixture(t);
+    const now = Date.parse('2026-03-22T12:00:00Z');
+    const options = { now, env: { SYNDICATION_X_BEARER_TOKEN: 'test' } };
+    const x = 'https://x.com/Swizec/status/55';
+    const fetchImpl = async href => {
+        const url = new URL(href);
+        if (url.host === 'public.api.bsky.app') {
+            return Response.json({ feed: [row('late', { createdAt: '2026-03-11T09:00:00Z' })] });
+        }
+        assert.equal(url.pathname, '/2/tweets/search/all');
+        assert.equal(url.searchParams.get('start_time'), '2026-02-20T12:00:00Z');
+        return Response.json({
+            includes: { users: [{ id: '32', username: 'Swizec', protected: false }] },
+            data: [{
+                id: '55', author_id: '32', created_at: '2026-03-02T13:00:00Z',
+                entities: { urls: [{ expanded_url: article }] },
+            }],
+        });
+    };
+    assert.equal(await sync(fetchImpl, undefined, options), 2);
+    assert.equal(await sync(fetchImpl, undefined, options), 0);
+    assert.deepEqual(await read(), { '/blog/example': [profile + 'late', x] });
+});
+
+test('a later run keeps shares up to 30 UTC days after publication and skips retrospective references', async t => {
+    const { sync, read } = await fixture(t);
+    const feed = [
+        row('last', { createdAt: '2026-03-31T23:59:59Z' }),
+        row('reference', { createdAt: '2026-04-01T00:00:00Z' }),
+    ];
+    assert.equal(await sync(async () => Response.json({ feed }), 1, { now: Date.parse('2026-04-22') }), 1);
+    assert.deepEqual(await read(), { '/blog/example': [profile + 'last'] });
 });
 
 test('bounds pagination and keeps the last good index when a later page fails', async t => {
@@ -129,7 +163,7 @@ test('imports both archives offline, excludes private LinkedIn posts and saves o
         'Date,ShareLink,SharedUrl,Visibility',
         `2026-03-01,${url},${article},PUBLIC`,
         `2026-03-01,${url}1,${article},CONNECTIONS`,
-        `2026-03-05,${url}2,${article},PUBLIC`,
+        `2026-04-01,${url}2,${article},PUBLIC`,
     ].join('\n'));
     const options = { xDirectory: root, linkedinCsv, env: { SYNDICATION_X_BEARER_TOKEN: 'test' } };
     let requests = 0;

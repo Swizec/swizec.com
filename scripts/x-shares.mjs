@@ -1,5 +1,6 @@
 import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
+import { setTimeout as delay } from 'node:timers/promises';
 
 const handle = 'Swizec';
 
@@ -18,7 +19,7 @@ function share(post) {
     return { time: Date.parse(post.created_at), url: `https://x.com/${handle}/status/${id}`, links };
 }
 
-export async function xShares({ token, fetchImpl = fetch }) {
+export async function xShares({ token, fetchImpl = fetch, now = Date.now() }) {
     if (!token || /\s/.test(token)) throw new Error('Invalid X API configuration');
     const options = {
         headers: { Authorization: 'Bearer ' + token },
@@ -29,7 +30,11 @@ export async function xShares({ token, fetchImpl = fetch }) {
         let response;
         try {
             response = await fetchImpl('https://api.x.com/2/' + url, options);
-            if (response.status === 400 && fallback) return get(fallback);
+            if (response.status === 400 && fallback) {
+                // Full-archive search permits one request per second.
+                await delay(1000);
+                return get(fallback);
+            }
             if (response.ok) return await response.json();
         } catch {
             throw new Error('X API request failed');
@@ -37,15 +42,17 @@ export async function xShares({ token, fetchImpl = fetch }) {
         throw new Error(`X returned HTTP ${response.status}`);
     }
 
-    // Search is billed by result. Read one page and include the author
-    // in the same response so an empty search needs no profile lookup.
+    // The next essay can be weeks away. Use the full archive with an
+    // explicit start time and keep paid reads to one page per refresh.
     const params = new URLSearchParams({
         query: `from:${handle} url:"swizec.com" -is:retweet -is:reply`,
+        start_time: new Date(now - 30 * 86_400_000).toISOString().replace(/\.\d{3}Z$/, 'Z'),
+        sort_order: 'recency',
         max_results: '10',
         expansions: 'author_id',
         'user.fields': 'username,protected',
     });
-    const base = 'tweets/search/recent?' + params + '&';
+    const base = 'tweets/search/all?' + params + '&';
     const result = await get(base + 'post.fields=created_at,entities,note_post,withheld',
         base + 'tweet.fields=created_at,entities,note_tweet,author_id,referenced_tweets,withheld');
     if (result.meta?.result_count === 0) return [];

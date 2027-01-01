@@ -15,9 +15,10 @@ const post = {
 const expected = { time: Date.parse(post.created_at), url: 'https://x.com/Swizec/status/' + id, links: [article] };
 const token = 'example-token';
 
-test('one bounded link search for public posts by Swizec, no requests to shortened URLs', async () => {
+test('one bounded full-archive link search over the previous 30 days, no requests to shortened URLs', async () => {
     const calls = [];
-    const shares = await xShares({ token, fetchImpl: async (url, options) => {
+    const now = Date.parse('2026-03-22T13:15:17.456Z');
+    const shares = await xShares({ token, now, fetchImpl: async (url, options) => {
         calls.push({ url: new URL(url), options });
         return Response.json({ meta: { next_token: 'more' }, includes: { users: [user] }, data: [
             post, { ...post, id: '42', entities: undefined, note_post: { entities: post.entities } },
@@ -29,7 +30,9 @@ test('one bounded link search for public posts by Swizec, no requests to shorten
     assert.deepEqual(shares, [expected, { ...expected, url: 'https://x.com/Swizec/status/42' }]);
     assert.equal(calls.length, 1);
     const [{ url, options }] = calls;
-    assert.equal(url.origin + url.pathname, 'https://api.x.com/2/tweets/search/recent');
+    assert.equal(url.origin + url.pathname, 'https://api.x.com/2/tweets/search/all');
+    assert.equal(url.searchParams.get('start_time'), '2026-02-20T13:15:17Z');
+    assert.equal(url.searchParams.get('sort_order'), 'recency');
     assert.equal(options.headers.Authorization, 'Bearer ' + token);
     assert.equal(options.redirect, 'error');
     assert.equal(url.searchParams.get('max_results'), '10');
