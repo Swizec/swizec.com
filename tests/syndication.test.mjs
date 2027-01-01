@@ -4,13 +4,14 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { syncSyndication } from '../scripts/sync-syndication.mjs';
+import { syndicationLinks } from '../lib/syndication.ts';
 
 const did = 'did:plc:n4a3xmmqu4adsids6osixlxk';
 const article = 'https://swizec.com/blog/example';
 const profile = 'https://bsky.app/profile/swizec.com/post/';
 const facet = uri => ({ features: [{ $type: 'app.bsky.richtext.facet#link', uri }] });
 
-test('the checked-in index links existing essays to distinct Bluesky posts', async () => {
+test('the checked-in index links existing essays to distinct social posts', async () => {
     const index = JSON.parse(await readFile(new URL('../pages/blog/syndication.json', import.meta.url), 'utf8'));
     const seen = new Set();
     for (const [articlePath, links] of Object.entries(index)) {
@@ -19,7 +20,7 @@ test('the checked-in index links existing essays to distinct Bluesky posts', asy
         assert.ok((await readdir(directory)).some(name => /^index\.mdx?$/.test(name)), articlePath);
         assert.ok(links.length);
         for (const url of links) {
-            assert.ok(url.startsWith(profile) && /^[a-z0-9]+$/.test(url.slice(profile.length)), url);
+            assert.match(url, /^https:\/\/(?:bsky\.app\/profile\/swizec\.com\/post\/[a-z0-9]+|x\.com\/Swizec\/status\/\d+|www\.linkedin\.com\/(?:feed\/update\/urn:li:(?:share|ugcPost|activity):\d+|posts\/[\w-]+))$/);
             assert.ok(!seen.has(url), url);
             seen.add(url);
         }
@@ -50,9 +51,17 @@ async function fixture(t) {
         await writeFile(path.join(dir, slug, 'index.mdx'), date ? `---\npublished: ${date}\n---\n` : 'Draft');
     }
     await writeFile(file, '{}\n');
-    const sync = (fetchImpl, pages) => syncSyndication({ root, pages, fetchImpl, now: Date.parse('2026-03-08') });
-    return { sync, read: async () => JSON.parse(await readFile(file, 'utf8')) };
+    const sync = (fetchImpl, pages, options) => syncSyndication({ root, pages, fetchImpl, now: Date.parse('2026-03-08'), ...options });
+    return { root, sync, read: async () => JSON.parse(await readFile(file, 'utf8')) };
 }
+
+test('manual links replace only that network, including the old Twitter host, and [] opts out', () => {
+    const manual = 'https://twitter.com/Swizec/status/23';
+    const copies = [profile + 'a', 'https://x.com/Swizec/status/24', 'https://www.linkedin.com/feed/update/urn:li:share:45'];
+    assert.deepEqual(syndicationLinks(copies), copies);
+    assert.deepEqual(syndicationLinks(copies, [manual, manual]), [manual, copies[0], copies[2]]);
+    assert.deepEqual(syndicationLinks(copies, []), []);
+});
 
 test('matches full facet and card URLs, keeps separate shares, and retains older results across runs', async t => {
     const { sync, read } = await fixture(t);
@@ -104,4 +113,61 @@ test('bounds pagination and keeps the last good index when a later page fails', 
         : Response.json({ feed: [row('new')], cursor: 'more' }), 2), /HTTP 429/);
     assert.deepEqual(await read(), { '/blog/example': [profile + 'saved'] });
     await assert.rejects(sync(undefined, 21), /--pages/);
+});
+
+test('imports both archives offline, excludes private LinkedIn posts and saves only unique permalinks', async t => {
+    const { root, sync, read } = await fixture(t);
+    const tweet = {
+        id_str: '55', created_at: '2026-03-01T22:30:00Z',
+        full_text: 'private draft text', entities: { urls: [{ expanded_url: article }] },
+    };
+    const linkedinCsv = path.join(root, 'Shares.csv');
+    const url = 'https://www.linkedin.com/feed/update/urn:li:share:45';
+    await writeFile(path.join(root, 'account.js'), 'window.YTD.account.part0 = [{"account":{"username":"Swizec"}}]');
+    await writeFile(path.join(root, 'tweets.js'), 'window.YTD.tweets.part0 = ' + JSON.stringify([{ tweet }]));
+    await writeFile(linkedinCsv, [
+        'Date,ShareLink,SharedUrl,Visibility',
+        `2026-03-01,${url},${article},PUBLIC`,
+        `2026-03-01,${url}1,${article},CONNECTIONS`,
+        `2026-03-05,${url}2,${article},PUBLIC`,
+    ].join('\n'));
+    const options = { xDirectory: root, linkedinCsv, env: { SYNDICATION_X_BEARER_TOKEN: 'test' } };
+    let requests = 0;
+    const offline = () => { requests++; throw new Error('Unexpected request'); };
+    assert.equal(await sync(offline, 1, options), 2);
+    assert.equal(await sync(offline, 1, options), 0);
+    await assert.rejects(sync(offline, 1, { ...options, xDirectory: '' }), /archive path/);
+    await assert.rejects(sync(offline, -1, { env: options.env }), /--pages/);
+    assert.equal(requests, 0);
+    assert.deepEqual(await read(), { '/blog/example': [url, 'https://x.com/Swizec/status/55'] });
+});
+
+test('a failed X search leaves healthy providers and earlier discoveries intact', async t => {
+    const { sync, read } = await fixture(t);
+    const logs = [];
+    const calls = [];
+    const env = {
+        SYNDICATION_X_BEARER_TOKEN: 'x-secret',
+        SYNDICATION_LINKEDIN_ACCESS_TOKEN: 'li-secret',
+        LINKEDIN_PERSON_URN: 'urn:li:person:123', LINKEDIN_VERSION: '202611',
+    };
+    const fetchImpl = async (href, options) => {
+        const host = new URL(href).host;
+        calls.push([host, options.headers?.Authorization]);
+        if (host === 'api.x.com') return new Response('private error', { status: 429 });
+        if (host === 'api.linkedin.com') return Response.json({ elements: [{
+            id: 'urn:li:share:45', author: env.LINKEDIN_PERSON_URN, visibility: 'PUBLIC',
+            lifecycleState: 'PUBLISHED', publishedAt: Date.parse('2026-03-02'), commentary: article,
+        }] });
+        return Response.json({ feed: [row('new')] });
+    };
+    await sync(async () => Response.json({ feed: [row('old')] }));
+    assert.equal(await sync(fetchImpl, 1, { env, log: message => logs.push(message) }), 2);
+    assert.deepEqual(calls, [
+        ['public.api.bsky.app', undefined], ['api.x.com', 'Bearer x-secret'], ['api.linkedin.com', 'Bearer li-secret'],
+    ]);
+    assert.deepEqual(logs, ['Syndication source skipped: X returned HTTP 429']);
+    assert.deepEqual(await read(), { '/blog/example': [
+        profile + 'new', profile + 'old', 'https://www.linkedin.com/feed/update/urn:li:share:45',
+    ] });
 });

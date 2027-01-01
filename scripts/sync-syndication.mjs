@@ -1,10 +1,12 @@
-// Discover Swizec's published shares without an account token. Never publish,
-// fetch URLs from the feed, or depend on Bluesky while serving the site.
+// Refresh article backlinks at publication time. Never publish social posts,
+// fetch URLs from posts or require network access while serving the site.
 import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 import matter from 'gray-matter';
+import { xArchive, xShares } from './x-shares.mjs';
+import { linkedinExport, linkedinShares } from './linkedin-shares.mjs';
 
 const did = 'did:plc:n4a3xmmqu4adsids6osixlxk';
 const postPrefix = `at://${did}/app.bsky.feed.post/`;
@@ -25,6 +27,14 @@ function share(row) {
             if (feature.$type === 'app.bsky.richtext.facet#link') links.push(feature.uri);
         }
     }
+    return {
+        links,
+        time: Date.parse(record.createdAt),
+        url: `https://bsky.app/profile/swizec.com/post/${key}`,
+    };
+}
+
+function articleSlug(links) {
     const articles = new Set();
     for (const href of links) {
         const url = href && URL.parse(href);
@@ -33,12 +43,7 @@ function share(row) {
         const slug = url.pathname.match(/^\/blog\/([a-z0-9][a-z0-9_-]*)\/?$/)?.[1];
         if (slug) articles.add(slug);
     }
-    if (articles.size !== 1) return;
-    return {
-        slug: [...articles][0],
-        time: Date.parse(record.createdAt),
-        url: `https://bsky.app/profile/swizec.com/post/${key}`,
-    };
+    if (articles.size === 1) return [...articles][0];
 }
 
 async function publicationTime(directory, slug) {
@@ -52,14 +57,10 @@ async function publicationTime(directory, slug) {
     }
 }
 
-export async function syncSyndication({ root = process.cwd(), fetchImpl = fetch, pages = 1, now = Date.now() } = {}) {
-    if (!Number.isInteger(pages) || pages < 1 || pages > 20) throw new Error('--pages must be between 1 and 20');
-    const directory = path.join(root, 'pages/blog');
-    const file = path.join(directory, 'syndication.json');
-    const index = JSON.parse(await readFile(file, 'utf8'));
+async function blueskyShares(fetchImpl, pages) {
     const endpoint = new URL('https://public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed');
     endpoint.search = new URLSearchParams({ actor: did, filter: 'posts_no_replies', limit: '100' });
-    let added = 0;
+    const candidates = [];
     for (let i = 0; i < pages; i++) {
         const response = await fetchImpl(endpoint.href, {
             redirect: 'error',
@@ -67,10 +68,53 @@ export async function syncSyndication({ root = process.cwd(), fetchImpl = fetch,
         });
         if (!response.ok) throw new Error(`Bluesky returned HTTP ${response.status}`);
         const { feed, cursor } = await response.json();
-        for (const row of feed) {
-            const match = share(row);
-            if (!match) continue;
-            const { slug, time, url } = match;
+        candidates.push(...feed.map(share).filter(Boolean));
+        if (!cursor) break;
+        endpoint.searchParams.set('cursor', cursor);
+    }
+    return candidates;
+}
+
+export async function syncSyndication({
+    root = process.cwd(), fetchImpl = fetch, pages = 1, now = Date.now(),
+    env = {}, log = console.warn, xDirectory, linkedinCsv,
+} = {}) {
+    if (!Number.isInteger(pages) || pages < 1 || pages > 20) throw new Error('--pages must be between 1 and 20');
+    if (xDirectory === '' || linkedinCsv === '') throw new Error('Expected a local archive path');
+    const directory = path.join(root, 'pages/blog');
+    const file = path.join(directory, 'syndication.json');
+    const index = JSON.parse(await readFile(file, 'utf8'));
+    const sources = [];
+    if (xDirectory || linkedinCsv) {
+        // An explicit archive import always works offline, even if API
+        // credentials exist in the publishing environment.
+        if (xDirectory) sources.push(xArchive(xDirectory));
+        if (linkedinCsv) sources.push(readFile(linkedinCsv, 'utf8').then(linkedinExport));
+    } else {
+        sources.push(blueskyShares(fetchImpl, pages));
+        if (env.SYNDICATION_X_BEARER_TOKEN) {
+            sources.push(xShares({ token: env.SYNDICATION_X_BEARER_TOKEN, fetchImpl }));
+        }
+        if (env.SYNDICATION_LINKEDIN_ACCESS_TOKEN) {
+            sources.push(linkedinShares({
+                accessToken: env.SYNDICATION_LINKEDIN_ACCESS_TOKEN,
+                personUrn: env.LINKEDIN_PERSON_URN, version: env.LINKEDIN_VERSION, fetchImpl,
+            }));
+        }
+    }
+
+    // Keep existing matches on failures and let healthy providers make progress.
+    const results = await Promise.allSettled(sources);
+    if (results.every(r => r.status === 'rejected')) throw results[0].reason;
+    let added = 0;
+    for (const result of results) {
+        if (result.status === 'rejected') {
+            log(`Syndication source skipped: ${result.reason.message}`);
+            continue;
+        }
+        for (const { time, url, links } of result.value) {
+            const slug = articleSlug(links);
+            if (!slug) continue;
             const published = await publicationTime(directory, slug);
             // A retrospective link months later isn't a syndicated copy.
             const days = Math.floor(time / day) - Math.floor(published / day);
@@ -81,11 +125,7 @@ export async function syncSyndication({ root = process.cwd(), fetchImpl = fetch,
             urls.sort();
             added++;
         }
-        if (!cursor) break;
-        endpoint.searchParams.set('cursor', cursor);
     }
-    // Keep older discoveries when they fall off the feed. A failed page
-    // leaves the previous index intact.
     if (added) {
         const sorted = Object.fromEntries(Object.keys(index).sort().map(key => [key, index[key]]));
         await writeFile(file, JSON.stringify(sorted, null, 2) + '\n');
@@ -94,6 +134,14 @@ export async function syncSyndication({ root = process.cwd(), fetchImpl = fetch,
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-    const { values } = parseArgs({ options: { pages: { type: 'string', default: '1' } } });
-    console.log(`Added ${await syncSyndication({ pages: Number(values.pages) })} Bluesky link(s).`);
+    const { values } = parseArgs({ options: {
+        pages: { type: 'string', default: '1' },
+        'x-archive': { type: 'string' },
+        'linkedin-csv': { type: 'string' },
+    } });
+    const added = await syncSyndication({
+        env: process.env, pages: Number(values.pages),
+        xDirectory: values['x-archive'], linkedinCsv: values['linkedin-csv'],
+    });
+    console.log(`Added ${added} syndication link(s).`);
 }
