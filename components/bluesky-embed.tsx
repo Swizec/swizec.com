@@ -1,3 +1,5 @@
+import { socialPosts } from '../lib/social-posts';
+
 type BskyOEmbed = {
   html?: unknown;
 };
@@ -9,7 +11,7 @@ async function fetchBskyHtml(url: string): Promise<string | null> {
   oembedUrl.searchParams.set('url', url);
 
   try {
-    const response = await fetch(oembedUrl);
+    const response = await fetch(oembedUrl, { signal: AbortSignal.timeout(4_000) });
     if (!response.ok) return null;
 
     const data = (await response.json()) as BskyOEmbed;
@@ -31,17 +33,21 @@ function bskyHtml(url: string) {
 }
 
 export async function BlueskyEmbed({ url }: { url: string }) {
-  const html = await bskyHtml(url);
+  const saved = socialPosts.get(url);
+  const html = saved ? null : await bskyHtml(url);
 
   return (
     <div className="swizec-embed swizec-embed-bsky">
       {html ? (
         <div dangerouslySetInnerHTML={{ __html: html }} />
       ) : (
-        <blockquote>
-          <p>
-            <a href={url}>{url}</a>
-          </p>
+        <blockquote
+          className={saved ? 'bluesky-embed' : undefined}
+          data-bluesky-uri={saved?.uri}
+          data-bluesky-cid={saved?.cid}
+        >
+          {saved && <p style={{ whiteSpace: 'pre-wrap' }}>{saved.text}</p>}
+          <a href={url}>{saved ? 'Swizec Teller on Bluesky' : url}</a>
         </blockquote>
       )}
     </div>

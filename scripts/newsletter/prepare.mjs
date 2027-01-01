@@ -76,5 +76,5 @@ export async function prepareNewsletter({ root = process.cwd(), article, fetchIm
   const preview = path.join(root, '.cache/newsletters', path.basename(path.dirname(selected.file)) + '.html');
   await mkdir(path.dirname(preview), { recursive: true });
   await writeFile(preview, html);
-  return { articleUrl: selected.articleUrl, subject: selected.data.title, previewText: selected.data.description ?? selected.data.subtitle ?? '', html, preview };
+  return { file: selected.file, articleUrl: selected.articleUrl, subject: selected.data.title, previewText: selected.data.description ?? selected.data.subtitle ?? '', html, preview };
 }
