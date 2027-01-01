@@ -1,81 +1,24 @@
 // Requires PostgreSQL's initdb, postgres, and psql on PATH. Runs against a
 // disposable local cluster over a Unix socket, never the configured site DB.
 import assert from 'node:assert/strict';
-import { after, before, beforeEach, test } from 'node:test';
-import { execFile, spawn } from 'node:child_process';
-import { once } from 'node:events';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
-import { tmpdir, userInfo } from 'node:os';
-import { join } from 'node:path';
-import { promisify } from 'node:util';
+import { beforeEach, test } from 'node:test';
+import { readFile } from 'node:fs/promises';
+import { localPostgres } from './helpers/local-postgres.mjs';
 import {
     consumeSparkjoyRateLimit,
     pruneSparkjoyRateLimits,
     sparkjoyClientKey,
 } from '../lib/sparkjoy-rate-limit.ts';
 
-const run = promisify(execFile);
 const deployed = { nodeEnv: 'production', vercel: '1' };
 const keyFor = (ip) => sparkjoyClientKey(new Headers({ 'x-vercel-forwarded-for': ip }), deployed);
-let directory;
-let server;
-
-async function execute(statement) {
-    const { stdout } = await run('psql', [
-        '-X', '-w', '-h', directory, '-U', userInfo().username,
-        '-d', 'postgres', '-v', 'ON_ERROR_STOP=1', '-At', '-c', statement,
-    ]);
-    return stdout.trim();
-}
-
-// Each call uses a separate real DB connection. This tests the production
-// SQL under contention, including callers with no shared process state.
-function client() {
-    return async (strings, ...values) => {
-        const statement = strings.reduce((text, part, i) => {
-            if (i === 0) return part;
-            const value = values[i - 1];
-            const literal = typeof value === 'number' ? String(value) : "'" + value.replaceAll("'", "''") + "'";
-            return text + literal + part;
-        }, '');
-        return { rows: JSON.parse(await execute(`
-            WITH result AS (${statement}) SELECT COALESCE(json_agg(result), '[]') FROM result
-        `)) };
-    };
-}
-
-before(async () => {
-    directory = await mkdtemp(join(tmpdir(), 'sj-'));
-    await run('initdb', ['-D', join(directory, 'data'), '-A', 'trust', '--no-locale', '-E', 'UTF8']);
-    server = spawn('postgres', ['-D', join(directory, 'data'), '-h', '', '-k', directory], {
-        stdio: ['ignore', 'ignore', 'pipe'],
-    });
-    await new Promise((resolve, reject) => {
-        const timeout = setTimeout(() => reject(new Error('Local Postgres startup timed out')), 15000);
-        server.once('error', (error) => { clearTimeout(timeout); reject(error); });
-        server.once('exit', (code) => { clearTimeout(timeout); reject(new Error(`Postgres exited: ${code}`)); });
-        server.stderr.on('data', (chunk) => {
-            if (chunk.toString().includes('database system is ready to accept connections')) {
-                clearTimeout(timeout);
-                resolve();
-            }
-        });
-    });
+const { execute, client } = localPostgres(async ({ execute }) => {
     const schema = await readFile(new URL('../scripts/sparkjoy-rate-limit.sql', import.meta.url), 'utf8');
     await execute(schema);
     await execute(schema); // Setup is safe to repeat.
 });
 
 beforeEach(async () => execute('TRUNCATE sparkjoy_rate_limits'));
-
-after(async () => {
-    if (server && server.exitCode === null) {
-        const stopped = once(server, 'exit');
-        server.kill('SIGTERM');
-        await stopped;
-    }
-    if (directory) await rm(directory, { recursive: true, force: true });
-});
 
 test('only trusts platform headers in deployed environments', () => {
     const headers = new Headers({
