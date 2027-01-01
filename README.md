@@ -147,3 +147,11 @@ Existing copies are kept. Quotes, replies and media aren't archived. Service
 failures warn and let publication proceed. Saved embeds render their text and
 original links without a server-side provider request. Browser widgets can
 still upgrade them.
+
+## Reading list
+
+Add an entry to `readingSelections` in `lib/reading.ts` with a stable ID,
+the destination, author and title, the citing essay's slug and a short quote
+from that essay. Its publication date determines the order. The permalink
+is `/reading#<id>`. The separate feed at `/reading/rss.xml` opens the originals
+and keeps bookmarks out of the main feed.

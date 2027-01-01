@@ -11,6 +11,7 @@ export function SiteFooter() {
                         <h2>Read</h2>
                         <nav aria-label="Content">
                             <SmartLink href="/blog">Latest articles</SmartLink>
+                            <SmartLink href="/reading">Reading list</SmartLink>
                             <SmartLink href="/categories">Categories</SmartLink>
                             <SmartLink href="/interviews">Interviews</SmartLink>
                             <SmartLink href="/talks">Talks</SmartLink>
