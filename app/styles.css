@@ -171,6 +171,11 @@ main {
   text-wrap: pretty;
 }
 
+.e-content {
+  display: contents;
+}
+
+.e-content > *,
 article > *,
 main > * {
   margin-inline: auto;
@@ -239,6 +244,7 @@ main ol {
 /* Prose headings go all the way to black (900) so they anchor the article.
    Direct children only — the nested listing titles and time markers inside
    .article-archive stay at the 700 chrome baseline. */
+.e-content > :is(h1, h2, h3, h4, h5, h6),
 article > :is(h1, h2, h3, h4, h5, h6),
 main > :is(h1, h2, h3, h4, h5, h6) {
   font-weight: 900;
@@ -305,6 +311,8 @@ main time {
 
 /* ---------- Bleeds: images, embeds, code break out of the measure ---------- */
 
+.e-content > :is(pre, figure, iframe, .swizec-embed, .buy-widget, .newsletter-signup, .book-promo),
+.e-content > p:has(img),
 article > :is(pre, figure, iframe, .swizec-embed, .buy-widget, .newsletter-signup, .book-promo),
 main > :is(pre, figure, iframe, .swizec-embed, .buy-widget, .newsletter-signup, .book-promo),
 article > p:has(img),
@@ -374,6 +382,7 @@ main a:has(> img) {
 }
 
 /* Iframes (podcast players, sandboxes) */
+.e-content > iframe,
 article > iframe,
 main > iframe {
   border: 1px solid var(--color-border);
@@ -951,6 +960,12 @@ article a.article-reference-link:is(:hover, :focus-visible, .is-active) .article
   text-decoration: underline;
 }
 
+.site-footer-note img {
+  border-radius: 50%;
+  display: inline-block;
+  vertical-align: middle;
+}
+
 .site-footer-note {
   border-top: 1px solid var(--color-border);
   color: var(--color-text-secondary);
@@ -1446,6 +1461,13 @@ a.button:hover {
   margin-top: 3rem;
   padding: 1.5rem;
   text-align: center;
+}
+
+.sparkjoy-reply {
+  display: inline-block;
+  margin-top: 1rem;
+  font-size: var(--font-size-sm);
+  text-decoration: underline;
 }
 
 .sparkjoy-prompt {

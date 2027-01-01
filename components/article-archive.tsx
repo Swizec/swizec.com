@@ -100,8 +100,8 @@ export async function ArticleArchive({
         : undefined;
 
     return (
-        <section className="article-archive">
-            {headingText && <h2>{headingText}</h2>}
+        <section className="article-archive h-feed">
+            {headingText && <h2 className="p-name">{headingText}</h2>}
             {year && (
                 <p className="archive-filter-note">
                     {total} article{total === 1 ? '' : 's'} from{' '}
@@ -121,7 +121,7 @@ export async function ArticleArchive({
                             {entry.marker}
                         </h2>
                     ) : (
-                        <ArticleListing key={entry.article!.path} article={entry.article!} />
+                        <ArticleListing feedEntry key={entry.article!.path} article={entry.article!} />
                     )
                 )
             )}
