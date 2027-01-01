@@ -1,0 +1,178 @@
+{
+  "//index.php/mode=pages/submode=Links": [
+    "pages/blog/october/index.mdx",
+    "pages/blog/oktober/index.mdx"
+  ],
+  "//index.php/mode=show_comics/comic=4": [
+    "pages/blog/october/index.mdx"
+  ],
+  "/30": [
+    "pages/blog/dollar16863-october-sidehustle-report/index.mdx"
+  ],
+  "/MyScreenie.png": [
+    "pages/blog/15percent-manj/index.mdx",
+    "pages/blog/15percent-off/index.mdx"
+  ],
+  "/blog-analysis-charts/blog.html": [
+    "pages/blog/i-want-to-analyze-your-blog/index.mdx"
+  ],
+  "/blog/projects-portfolio": [
+    "pages/blog/a-portfolio-is-born/index.mdx"
+  ],
+  "/code/firefox-scaling-quirk.html": [
+    "pages/blog/firefoxs-funny-css3-image-scaling-quirk/index.mdx"
+  ],
+  "/code/styledButton": [
+    "pages/blog/jquery-imageless-buttons-a-la-google-get-an-update/index.mdx",
+    "pages/blog/jquery-imageless-buttons-a-la-google-take-two/index.mdx",
+    "pages/blog/jquery-imageless-buttons-a-la-google/index.mdx",
+    "pages/blog/what-are-you-proud-of/index.mdx"
+  ],
+  "/code/styledButton/FF2_example.png": [
+    "pages/blog/jquery-imageless-buttons-a-la-google-take-two/index.mdx"
+  ],
+  "/code/styledButton/example.png": [
+    "pages/blog/jquery-imageless-buttons-a-la-google/index.mdx"
+  ],
+  "/code/styledButton/ie6_example.png": [
+    "pages/blog/jquery-imageless-buttons-a-la-google-take-two/index.mdx"
+  ],
+  "/code/styledButton/normal_example.png": [
+    "pages/blog/jquery-imageless-buttons-a-la-google-take-two/index.mdx"
+  ],
+  "/computers.jpg": [
+    "pages/blog/computers-used-to-work-in-the-90s/index.mdx"
+  ],
+  "/images/collection/39.jpg": [
+    "pages/blog/how-to-drive-an-800percent-traffic-spike-to-your-blog/index.mdx"
+  ],
+  "/images/collection/54.jpg": [
+    "pages/blog/algorithm-for-unlocking-any-mans-heart/index.mdx"
+  ],
+  "/images/collection/55.jpg": [
+    "pages/blog/safari-4-sucks-but-how-badly/index.mdx"
+  ],
+  "/images/collection/56.jpg": [
+    "pages/blog/safari-4-sucks-but-how-badly/index.mdx"
+  ],
+  "/images/collection/57.jpg": [
+    "pages/blog/safari-4-sucks-but-how-badly/index.mdx"
+  ],
+  "/images/collection/58.jpg": [
+    "pages/blog/safari-4-sucks-but-how-badly/index.mdx"
+  ],
+  "/images/collection/59.jpg": [
+    "pages/blog/safari-4-sucks-but-how-badly/index.mdx"
+  ],
+  "/images/collection/60.jpg": [
+    "pages/blog/the-sixth-photo/index.mdx"
+  ],
+  "/includes/editor_upload/Image/306664-200x500.jpg": [
+    "pages/blog/v-2/index.mdx",
+    "pages/blog/v/index.mdx"
+  ],
+  "/includes/editor_upload/Image/kscan_0001.png": [
+    "pages/blog/fear-and-loathing/index.mdx",
+    "pages/blog/strah-in-trepet/index.mdx"
+  ],
+  "/includes/editor_upload/Image/kscan_0144.png": [
+    "pages/blog/timenessness/index.mdx"
+  ],
+  "/includes/editor_upload/Image/kscan_0145.png": [
+    "pages/blog/timenessness/index.mdx"
+  ],
+  "/includes/editor_upload/Image/kscan_0177.png": [
+    "pages/blog/moods/index.mdx",
+    "pages/blog/razpoloaenja/index.mdx"
+  ],
+  "/includes/editor_upload/Image/precious.jpg": [
+    "pages/blog/intuos-2/index.mdx",
+    "pages/blog/intuos/index.mdx"
+  ],
+  "/includes/editor_upload/Image/precious_t.jpg": [
+    "pages/blog/intuos-2/index.mdx",
+    "pages/blog/intuos/index.mdx"
+  ],
+  "/includes/editor_upload/Image/sketches/kscan_0129.png": [
+    "pages/blog/sketches/index.mdx",
+    "pages/blog/skice/index.mdx"
+  ],
+  "/includes/editor_upload/Image/sketches/kscan_0131.png": [
+    "pages/blog/daily-sketch-1/index.mdx",
+    "pages/blog/dnevna-skica-st1/index.mdx"
+  ],
+  "/includes/editor_upload/Image/sneeks/01_thumb.jpg": [
+    "pages/blog/del-1/index.mdx",
+    "pages/blog/issue-1/index.mdx"
+  ],
+  "/includes/editor_upload/Image/sneeks/05_prev.jpg": [
+    "pages/blog/october/index.mdx",
+    "pages/blog/oktober/index.mdx"
+  ],
+  "/includes/editor_upload/Image/sneeks/3_1.jpg": [
+    "pages/blog/holy-crap/index.mdx",
+    "pages/blog/kristusove-gate/index.mdx"
+  ],
+  "/includes/editor_upload/Image/sneeks/peak1.png": [
+    "pages/blog/malo-deljenja/index.mdx",
+    "pages/blog/some-sharing/index.mdx"
+  ],
+  "/includes/editor_upload/Image/sneeks/peak2.png": [
+    "pages/blog/malo-deljenja/index.mdx",
+    "pages/blog/some-sharing/index.mdx"
+  ],
+  "/includes/editor_upload/Image/sneeks/sneek1.jpg": [
+    "pages/blog/barvanje/index.mdx",
+    "pages/blog/colouring/index.mdx"
+  ],
+  "/includes/editor_upload/Image/tablet_1.png": [
+    "pages/blog/intuos-2/index.mdx",
+    "pages/blog/intuos/index.mdx"
+  ],
+  "/includes/editor_upload/Image/tablet_1_t.png": [
+    "pages/blog/intuos-2/index.mdx",
+    "pages/blog/intuos/index.mdx"
+  ],
+  "/includes/editor_upload/Image/trebuchet_thumb.jpg": [
+    "pages/blog/trebuchet-2/index.mdx",
+    "pages/blog/trebuchet/index.mdx"
+  ],
+  "/index.php/mode=ACP/submode=ACP_news/": [
+    "pages/blog/papirnati-cthulhu/index.mdx"
+  ],
+  "/index.php/mode=pages/submode=Links": [
+    "pages/blog/o-pingvinih-in-osih/index.mdx",
+    "pages/blog/of-penguins-and-oses/index.mdx"
+  ],
+  "/index.php/mode=pages/submode=NaNoWriMo": [
+    "pages/blog/trebuchet-2/index.mdx",
+    "pages/blog/trebuchet/index.mdx"
+  ],
+  "/index.php/mode=show_comics/comic=0": [
+    "pages/blog/when-a-free-day-is-busy/index.mdx"
+  ],
+  "/index.php/mode=show_comics/comic=1": [
+    "pages/blog/del-1/index.mdx",
+    "pages/blog/issue-1/index.mdx"
+  ],
+  "/index.php/mode=show_comics/comic=7": [
+    "pages/blog/holly-fuck/index.mdx",
+    "pages/blog/sveto-govno/index.mdx"
+  ],
+  "/trebuchet.jpg": [
+    "pages/blog/trebuchet-2/index.mdx",
+    "pages/blog/trebuchet/index.mdx"
+  ],
+  "/wp-content/uploads/2009/03/img00197-300x225.jpg": [
+    "pages/blog/man-better-transport-than-car/index.mdx"
+  ],
+  "/wp-content/uploads/2009/07/100B9821-300x240.jpg": [
+    "pages/blog/erasems-knights-tournament-2009-with-pics/index.mdx"
+  ],
+  "/wp-content/uploads/2009/07/Picture-1.png": [
+    "pages/blog/jquery-imageless-buttons-a-la-google-get-an-update/index.mdx"
+  ],
+  "/wp-content/uploads/2010/03/2583922605_d074c280da_m.jpg": [
+    "pages/blog/yay-my-blog-is-up-and-running-again-d/index.mdx"
+  ]
+}
