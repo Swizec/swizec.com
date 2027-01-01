@@ -50,7 +50,8 @@ export default function BlogIndex() {
                 <p>
                     Software engineering lessons from production, raw and honest from the heart —
                     almost 20 years of them. Jump to a year in the sidebar, or browse{' '}
-                    <SmartLink href="/categories">categories</SmartLink>.
+                    <SmartLink href="/categories">categories</SmartLink>.{' '}
+                    <a href="/rss.xml">Follow via RSS</a>.
                 </p>
                 <ArticleArchive query={{}} basePath="/blog" />
             </main>

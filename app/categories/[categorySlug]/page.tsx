@@ -63,10 +63,17 @@ export default async function CategoryPage() {
 
     const query = { categorySlug: slug };
     const basePath = `/categories/${slug}`;
+    const feedPath = `${basePath}/rss.xml`;
     const intro = CATEGORY_INTROS[slug];
 
     return (
         <>
+            <link
+                rel="alternate"
+                type="application/rss+xml"
+                title={`Swizec Teller — ${category.name}`}
+                href={`${SITE_URL}${feedPath}`}
+            />
             <JsonLd
                 item={breadcrumbsJsonLd([
                     { name: 'Home', url: SITE_URL },
@@ -78,7 +85,8 @@ export default async function CategoryPage() {
                 <h1>{category.name}</h1>
                 <p>
                     {category.articles.length} articles ·{' '}
-                    <SmartLink href="/categories">all categories</SmartLink>
+                    <SmartLink href="/categories">all categories</SmartLink> ·{' '}
+                    <a href={feedPath}>Follow {category.name} via RSS</a>
                 </p>
                 {intro && (
                     <>

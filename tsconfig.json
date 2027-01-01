@@ -13,7 +13,8 @@
     "noEmit": true,
     "allowImportingTsExtensions": true,
     "paths": {
-      "@/*": ["./*"]
+      "@/*": ["./*"],
+      "content-collections": ["./.content-collections/generated"]
     }
   },
   "include": ["app", "*.config.ts", "timber-env.d.ts", ".content-collections/generated"]

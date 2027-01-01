@@ -95,6 +95,9 @@ export function NewsletterSignup({ formKey }: NewsletterSignupProps) {
                     </p>
                 )}
             </form>
+            {!formKey && (
+                <p>Prefer a feed reader? <a href="/rss.xml">Get full articles via RSS</a>.</p>
+            )}
         </aside>
     );
 }
