@@ -138,7 +138,7 @@ export default async function Page() {
           ))}
         </p>
       )}
-      {isBlogPost && <SyndicationLinks urls={page.syndication} />}
+      {isBlogPost && <SyndicationLinks path={`/${path}`} urls={page.syndication} />}
       {isBlogPost && <SparkJoy articleUrl={articleUrl} title={page.title} />}
       {isBlogPost && <LaterCitations articleUrl={articleUrl} published={page.published} />}
       {isBlogPost && (

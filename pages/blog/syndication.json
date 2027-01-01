@@ -1,0 +1,326 @@
+{
+  "/blog/10-years-in-america": [
+    "https://bsky.app/profile/swizec.com/post/3lm3g2t2tzk26"
+  ],
+  "/blog/2025-year-in-review": [
+    "https://bsky.app/profile/swizec.com/post/3mbhjvd7slk2c"
+  ],
+  "/blog/3-sticky-insights-from-3-eng-management-books": [
+    "https://bsky.app/profile/swizec.com/post/3lqpqx6ru7s2k"
+  ],
+  "/blog/a-better-way-to-end-to-end-test-your-webapp": [
+    "https://bsky.app/profile/swizec.com/post/3mbrl2rpbxs2g"
+  ],
+  "/blog/a-few-more-thoughts-on-mentoring": [
+    "https://bsky.app/profile/swizec.com/post/3ltkgezmwg224"
+  ],
+  "/blog/a-pattern-for-composable-ui-in-flask": [
+    "https://bsky.app/profile/swizec.com/post/3lhoqeudyqs2u"
+  ],
+  "/blog/a-tough-job-market-is-the-best-time-to-start-something": [
+    "https://bsky.app/profile/swizec.com/post/3mcngh4cd7s2u"
+  ],
+  "/blog/agents-change-the-math-on-big-bang-migrations": [
+    "https://bsky.app/profile/swizec.com/post/3ms224tkxkk2g"
+  ],
+  "/blog/ai-fills-my-day-with-busywork": [
+    "https://bsky.app/profile/swizec.com/post/3m5epnwnlrk2u"
+  ],
+  "/blog/ai-now-writes-97-of-my-code-heres-what-i-learned": [
+    "https://bsky.app/profile/swizec.com/post/3mkdlsi3wss2e"
+  ],
+  "/blog/ai-writes-good-tests-actually": [
+    "https://bsky.app/profile/swizec.com/post/3lko5vhqass2r"
+  ],
+  "/blog/always-deploy-at-peak-traffic": [
+    "https://bsky.app/profile/swizec.com/post/3lmkkvn4pl22q"
+  ],
+  "/blog/are-you-playing-games-you-want-to-win": [
+    "https://bsky.app/profile/swizec.com/post/3mathu2f54k25"
+  ],
+  "/blog/atoms-molecules-organisms": [
+    "https://bsky.app/profile/swizec.com/post/3ld7fxvws7s2p"
+  ],
+  "/blog/beware-the-spaceships": [
+    "https://bsky.app/profile/swizec.com/post/3msqn56bkos27"
+  ],
+  "/blog/big-ball-of-mud-the-worlds-most-popular-software-architecture": [
+    "https://bsky.app/profile/swizec.com/post/3lacf6nbeho2f"
+  ],
+  "/blog/build-the-abstraction-first": [
+    "https://bsky.app/profile/swizec.com/post/3lfzwpd2xcc2x"
+  ],
+  "/blog/coaching-ai-to-write-your-code": [
+    "https://bsky.app/profile/swizec.com/post/3lf6jr6tdak26"
+  ],
+  "/blog/code-is-the-easy-part-or-how-we-refactored-half-the-business-to-fix-a-janky-script": [
+    "https://bsky.app/profile/swizec.com/post/3mokzfcuujk2i",
+    "https://bsky.app/profile/swizec.com/post/3molg2bb7ak22"
+  ],
+  "/blog/code-yourself-out-of-the-job-2": [
+    "https://bsky.app/profile/swizec.com/post/3likgiwxoos2z"
+  ],
+  "/blog/common-abstraction-traps": [
+    "https://bsky.app/profile/swizec.com/post/3lprns4yfz22h"
+  ],
+  "/blog/cursor-background-agents-in-slack-changed-my-workflow": [
+    "https://bsky.app/profile/swizec.com/post/3lsypbqyed22g"
+  ],
+  "/blog/depth-takes-time": [
+    "https://bsky.app/profile/swizec.com/post/3lizhve2uac2l"
+  ],
+  "/blog/empirical-evidence-for-code-modularity": [
+    "https://bsky.app/profile/swizec.com/post/3lcgauvgmbc2e"
+  ],
+  "/blog/engineering-levels-arent-about-skill-anymore": [
+    "https://bsky.app/profile/swizec.com/post/3mm7s7355q22m",
+    "https://bsky.app/profile/swizec.com/post/3mm7uw2h43c2s"
+  ],
+  "/blog/feedback-is-a-strange-thing": [
+    "https://bsky.app/profile/swizec.com/post/3m3dbnwr7hc2i"
+  ],
+  "/blog/finding-modules-in-a-big-ball-of-mud": [
+    "https://bsky.app/profile/swizec.com/post/3lbi3kqi3ik2p"
+  ],
+  "/blog/focus-and-followthrough-are-the-moat": [
+    "https://bsky.app/profile/swizec.com/post/3mu3cwbaryk2m",
+    "https://bsky.app/profile/swizec.com/post/3mu3jiijdoc2u"
+  ],
+  "/blog/ge-ll-man-amnesia": [
+    "https://bsky.app/profile/swizec.com/post/3meysbgchhk2c"
+  ],
+  "/blog/hillclimbing-your-prompts": [
+    "https://bsky.app/profile/swizec.com/post/3n35rajyxs22q",
+    "https://bsky.app/profile/swizec.com/post/3n35rz6uwgk2l"
+  ],
+  "/blog/how-do-we-auto-approve-and-merge-60p-of-prs": [
+    "https://bsky.app/profile/swizec.com/post/3mzqjltnn5226"
+  ],
+  "/blog/how-do-you-break-down-a-large-project": [
+    "https://bsky.app/profile/swizec.com/post/3lhep2hqhik2m"
+  ],
+  "/blog/how-do-you-find-time-for-cleanup-work": [
+    "https://bsky.app/profile/swizec.com/post/3lo4wowjm7s25"
+  ],
+  "/blog/how-to-be-useful-as-a-software-architect": [
+    "https://bsky.app/profile/swizec.com/post/3mrih3cod4c26"
+  ],
+  "/blog/how-to-be-witty-and-off-the-cuff-as-a-slow-deep-thinker": [
+    "https://bsky.app/profile/swizec.com/post/3lyxvu7ouxc2w"
+  ],
+  "/blog/how-to-lead-a-project": [
+    "https://bsky.app/profile/swizec.com/post/3m5yujgqmvs2u"
+  ],
+  "/blog/htmx-server-components-without-react": [
+    "https://bsky.app/profile/swizec.com/post/3lwrfe5qlnk2o"
+  ],
+  "/blog/i-was-wrong-about-databases": [
+    "https://bsky.app/profile/swizec.com/post/3li3c7muljs2n"
+  ],
+  "/blog/if-you-liked-it-you-shoulda-put-a-linter-on-it": [
+    "https://bsky.app/profile/swizec.com/post/3n46esrmdoc2a",
+    "https://bsky.app/profile/swizec.com/post/3n46ih6koe22i"
+  ],
+  "/blog/impress-me": [
+    "https://bsky.app/profile/swizec.com/post/3n5lnby7a3c2a",
+    "https://bsky.app/profile/swizec.com/post/3n5lnvzqmj22m"
+  ],
+  "/blog/in-praise-of-the-stacked-pull-request": [
+    "https://bsky.app/profile/swizec.com/post/3me2b4apxqs2e"
+  ],
+  "/blog/its-like-surfing": [
+    "https://bsky.app/profile/swizec.com/post/3ls4ygrabxk22"
+  ],
+  "/blog/just-fix-their-pr": [
+    "https://bsky.app/profile/swizec.com/post/3mlqwzwqchk2v"
+  ],
+  "/blog/just-read-the-paper": [
+    "https://bsky.app/profile/swizec.com/post/3mjzjkwljks2b"
+  ],
+  "/blog/most-history-is-fake-myth-building": [
+    "https://bsky.app/profile/swizec.com/post/3m232wpnprc2d"
+  ],
+  "/blog/my-mentoring-philosophy": [
+    "https://bsky.app/profile/swizec.com/post/3lsjmdoboz22f"
+  ],
+  "/blog/no-more-tech-debt": [
+    "https://bsky.app/profile/swizec.com/post/3my3oggzznk2w"
+  ],
+  "/blog/people-detangle-a-ball-of-mud": [
+    "https://bsky.app/profile/swizec.com/post/3m5oslo6bu22o"
+  ],
+  "/blog/place-good-startup-bets": [
+    "https://bsky.app/profile/swizec.com/post/3mcfoveohls2d"
+  ],
+  "/blog/principles-of-high-output-engineering-teams": [
+    "https://bsky.app/profile/swizec.com/post/3lk4qfgrffc2p"
+  ],
+  "/blog/put-scope-on-your-resume": [
+    "https://bsky.app/profile/swizec.com/post/3mgazshjxcc2e"
+  ],
+  "/blog/quick-note-on-evals-and-putting-ai-in-your-resume": [
+    "https://bsky.app/profile/swizec.com/post/3mkssktexpk2o"
+  ],
+  "/blog/quick-tips-for-distributed-event-based-systems": [
+    "https://bsky.app/profile/swizec.com/post/3lwccf3th622e"
+  ],
+  "/blog/quick-update-on-scaling-fast-my-next-book": [
+    "https://bsky.app/profile/swizec.com/post/3lvo75ytdtc2a"
+  ],
+  "/blog/relentlessly-focus-on-the-outcomes": [
+    "https://bsky.app/profile/swizec.com/post/3mmroglbpns2s"
+  ],
+  "/blog/say-no-to-abstract-code": [
+    "https://bsky.app/profile/swizec.com/post/3lnl4vgabbc2t"
+  ],
+  "/blog/server-side-react-that-renders-as-png-pdf-or-interactive-webapp": [
+    "https://bsky.app/profile/swizec.com/post/3lggkcxrfbc27"
+  ],
+  "/blog/should-you-join-an-ai-startup-right-now": [
+    "https://bsky.app/profile/swizec.com/post/3lyg7bcvcus22"
+  ],
+  "/blog/small-projects-clear-scope": [
+    "https://bsky.app/profile/swizec.com/post/3mc3kfnm53k2y"
+  ],
+  "/blog/smart-core-thin-interfaces": [
+    "https://bsky.app/profile/swizec.com/post/3lcxtkc4yyk2d"
+  ],
+  "/blog/software-architecture-is-conways-law": [
+    "https://bsky.app/profile/swizec.com/post/3lqi54nzmjc2h"
+  ],
+  "/blog/software-engineer-interviews-for-the-age-of-ai": [
+    "https://bsky.app/profile/swizec.com/post/3mhvlarlm3c2j"
+  ],
+  "/blog/software-has-no-value": [
+    "https://bsky.app/profile/swizec.com/post/3n2c3w5jrwc2d"
+  ],
+  "/blog/sprint-vs-shape-up-vs-kanban": [
+    "https://bsky.app/profile/swizec.com/post/3llcjv4htek2f"
+  ],
+  "/blog/stateless-decision-making": [
+    "https://bsky.app/profile/swizec.com/post/3lotffmev2226"
+  ],
+  "/blog/stop-burning-tokens-on-code-review": [
+    "https://bsky.app/profile/swizec.com/post/3mt5bqaquoc2j"
+  ],
+  "/blog/swizec-com-is-now-on-timber-js-a-new-react-framework": [
+    "https://bsky.app/profile/swizec.com/post/3mr67dlorfk2r"
+  ],
+  "/blog/taming-chaos-is-a-learnable-skill": [
+    "https://bsky.app/profile/swizec.com/post/3mgsfslnmzk2w"
+  ],
+  "/blog/the-3-curves-that-make-a-scalable-business": [
+    "https://bsky.app/profile/swizec.com/post/3mejll3gwdk25"
+  ],
+  "/blog/the-anatomy-of-a-react-island": [
+    "https://bsky.app/profile/swizec.com/post/3lbn27pwetc2t"
+  ],
+  "/blog/the-best-engineers-just-get-shit-done-sometimes-with-ai": [
+    "https://bsky.app/profile/swizec.com/post/3mhgja65ous2k"
+  ],
+  "/blog/the-future-of-software-engineering-is-sre": [
+    "https://bsky.app/profile/swizec.com/post/3md7eq6l4hc27"
+  ],
+  "/blog/the-grind-wont-get-you-there": [
+    "https://bsky.app/profile/swizec.com/post/3m2f2symdos2t"
+  ],
+  "/blog/the-job-behind-the-job-of-a-high-level-ic": [
+    "https://bsky.app/profile/swizec.com/post/3m3zvxsk6bc2i"
+  ],
+  "/blog/the-one-thing-every-experienced-engineer-gets-wrong": [
+    "https://bsky.app/profile/swizec.com/post/3mqfcawdwg22t"
+  ],
+  "/blog/the-score-takes-care-of-itself": [
+    "https://bsky.app/profile/swizec.com/post/3leu5uj4frs23"
+  ],
+  "/blog/the-swarm-doc": [
+    "https://bsky.app/profile/swizec.com/post/3lap2b76lik22"
+  ],
+  "/blog/the-unreasonable-effectiveness-of-stack-ranking": [
+    "https://bsky.app/profile/swizec.com/post/3m4t526f2hc2b"
+  ],
+  "/blog/theory-of-constraints-ai-and-code-review": [
+    "https://bsky.app/profile/swizec.com/post/3mpyrxtduoc2u",
+    "https://bsky.app/profile/swizec.com/post/3mpyudpbpsc2a"
+  ],
+  "/blog/using-vibes-to-rewrite-my-blog": [
+    "https://bsky.app/profile/swizec.com/post/3mpch25tfc22p"
+  ],
+  "/blog/vibe-coding-is-the-new-spreadsheet": [
+    "https://bsky.app/profile/swizec.com/post/3n4ijf6tprc2j",
+    "https://bsky.app/profile/swizec.com/post/3n4il2kszik2j"
+  ],
+  "/blog/watch-people-work": [
+    "https://bsky.app/profile/swizec.com/post/3mjhtzmn4yk2p"
+  ],
+  "/blog/we-now-auto-approve-and-merge-15p-of-prs": [
+    "https://bsky.app/profile/swizec.com/post/3mvvat35td22x"
+  ],
+  "/blog/what-b2-b-saa-s-taught-me-about-having-kids": [
+    "https://bsky.app/profile/swizec.com/post/3murykbytic2w"
+  ],
+  "/blog/what-i-learned-from-accelerate": [
+    "https://bsky.app/profile/swizec.com/post/3lfpwbnejvs2t"
+  ],
+  "/blog/what-i-learned-from-inspired": [
+    "https://bsky.app/profile/swizec.com/post/3ljb3u6u5nc2s"
+  ],
+  "/blog/what-i-mean-by-tests-can-be-slop": [
+    "https://bsky.app/profile/swizec.com/post/3lkt6oj7tms2u"
+  ],
+  "/blog/what-makes-a-senior-engineer": [
+    "https://bsky.app/profile/swizec.com/post/3lul73kdxhc2v"
+  ],
+  "/blog/what-to-work-on-next": [
+    "https://bsky.app/profile/swizec.com/post/3lms3vilemc2h"
+  ],
+  "/blog/what-you-need-to-make-an-agent": [
+    "https://bsky.app/profile/swizec.com/post/3ml4o5n5vt22b"
+  ],
+  "/blog/whats-your-next-mountain": [
+    "https://bsky.app/profile/swizec.com/post/3ldtfmtphfk25"
+  ],
+  "/blog/when-code-is-cheap-judgement-becomes-the-job": [
+    "https://bsky.app/profile/swizec.com/post/3mxf2fnzuqk2m",
+    "https://bsky.app/profile/swizec.com/post/3mxf43q776c2a"
+  ],
+  "/blog/why-even-care-about-code-structure": [
+    "https://bsky.app/profile/swizec.com/post/3lbx3n65dck26"
+  ],
+  "/blog/why-im-excited-about-jev-like-classifiers": [
+    "https://bsky.app/profile/swizec.com/post/3mwod5sx7g22m"
+  ],
+  "/blog/why-learning-and-teaching-the-good-stuff-is-hard": [
+    "https://bsky.app/profile/swizec.com/post/3lcnv76g34k2w"
+  ],
+  "/blog/why-software-only-moves-forward": [
+    "https://bsky.app/profile/swizec.com/post/3l7vljdipjc27"
+  ],
+  "/blog/why-sprints": [
+    "https://bsky.app/profile/swizec.com/post/3ll7rxztr5k2o"
+  ],
+  "/blog/why-system-design-is-my-favorite-interview": [
+    "https://bsky.app/profile/swizec.com/post/3ldlxzipbes22"
+  ],
+  "/blog/why-the-relational-data-model-is-so-good": [
+    "https://bsky.app/profile/swizec.com/post/3lhw6jpqeu22u"
+  ],
+  "/blog/why-websites-and-webapps-are-different": [
+    "https://bsky.app/profile/swizec.com/post/3lp2zp7zmac2r"
+  ],
+  "/blog/why-you-need-a-task-queue": [
+    "https://bsky.app/profile/swizec.com/post/3lfigfuyucc2x"
+  ],
+  "/blog/why-you-need-observability-more-than-tests": [
+    "https://bsky.app/profile/swizec.com/post/3lb3mgnerbk2m"
+  ],
+  "/blog/you-get-what-you-hire": [
+    "https://bsky.app/profile/swizec.com/post/3moxyevospc2c"
+  ],
+  "/blog/your-interview-is-a-sales-call": [
+    "https://bsky.app/profile/swizec.com/post/3lobvxk7hz22g"
+  ],
+  "/blog/your-next-mountain-pt2": [
+    "https://bsky.app/profile/swizec.com/post/3le2z7rwhq22q"
+  ]
+}
